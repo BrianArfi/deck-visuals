@@ -1,0 +1,4 @@
+readme-snippets.md
+__pycache__/
+*.zip
+.DS_Store

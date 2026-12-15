@@ -1,0 +1,18 @@
+{
+  "name": "deck-visuals",
+  "version": "1.0.0",
+  "description": "Build HTML slide decks that show ideas as pictures where a picture helps, and keep text where exact words matter.",
+  "author": {
+    "name": "Brian Arfi",
+    "url": "https://brianarfi.com"
+  },
+  "homepage": "https://brianarfi.com/skills/deck-visuals",
+  "repository": "https://github.com/BrianArfi/deck-visuals",
+  "license": "Apache-2.0",
+  "keywords": [
+    "slides",
+    "deck",
+    "presentation",
+    "html"
+  ]
+}

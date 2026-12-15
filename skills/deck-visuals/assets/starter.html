@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck starter: scene gallery</title>
+<style>
+:root{--bg:#f7f6f2;--card:#ffffff;--ink:#1c1d21;--mute:#5e6270;--line:#dcd9cf;--accent:#2f5fd0;--accent2:#0f8a6a;--warn:#b5651d;--bad:#b23a3a;--chip:#e6edfc;--chip2:#dff3ec;--chipb:#f8e4e4}
+[data-theme="dark"]{--bg:#14161b;--card:#1d2027;--ink:#eceef3;--mute:#a3a8b6;--line:#343946;--accent:#7aa2ff;--accent2:#4fd1a8;--warn:#f0a560;--bad:#f07a7a;--chip:#243052;--chip2:#17392f;--chipb:#432527}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--bg);visibility:hidden;opacity:0;transition:opacity 200ms ease-out}
+.slide.on{visibility:visible;opacity:1}
+.in{position:absolute;inset:0;padding:40px 64px 48px;display:flex;flex-direction:column;gap:18px}
+.tag{align-self:flex-start;font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:var(--chip);color:var(--accent)}
+.tag.opt{background:transparent;border:1.5px dashed var(--warn);color:var(--warn)}
+.tags{display:flex;gap:8px}
+h2{font-size:40px;line-height:1.12;font-weight:740;letter-spacing:-.015em}
+.fill{flex:1;min-height:0;display:flex;gap:22px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.scene{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;min-height:0}
+.scene svg{flex:1;min-height:0;width:100%}
+.cap{font-size:22px;line-height:1.3;font-weight:620;margin-top:10px}
+.cap small{display:block;font-size:18px;font-weight:400;color:var(--mute);margin-top:3px}
+svg text{font-family:inherit;fill:var(--ink)}
+svg .mut{fill:var(--mute)}svg .grn{fill:var(--accent2)}svg .red{fill:var(--bad)}svg .wrn{fill:var(--warn)}
+.c{fill:var(--card);stroke:var(--line);stroke-width:2}.ca{fill:var(--chip);stroke:var(--accent);stroke-width:2.5}.cg{fill:var(--chip2);stroke:var(--accent2);stroke-width:2.5}.cr{fill:var(--chipb);stroke:var(--bad);stroke-width:2.5}
+.l{fill:none;stroke:var(--mute);stroke-width:3;stroke-linecap:round}.la{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}.lg{fill:none;stroke:var(--accent2);stroke-width:4;stroke-linecap:round}.lr{fill:none;stroke:var(--bad);stroke-width:3;stroke-linecap:round}
+.dash{fill:none;stroke:var(--warn);stroke-width:2.5;stroke-dasharray:8 7}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.14);position:relative}
+.shot img,.shot video{display:block;width:100%}
+.shot .mark{position:absolute;inset:0;width:100%;height:100%}
+.src{font-size:15px;color:var(--mute)}
+.big{font-size:62px;font-weight:780;line-height:1;color:var(--accent)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.fact p{font-size:21px;line-height:1.3;margin-top:8px}
+.fact.m{padding:14px 20px}.fact.m p{margin:0}.fact.m p:first-child{font-size:17px;color:var(--mute)}.fact.m p:last-child{font-weight:680}
+.term{background:#11141b;color:#d7dbe6;border-radius:14px;padding:16px 20px;font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:16px;line-height:1.5;white-space:pre;overflow:hidden}
+.term b{color:#7ee0b8;font-weight:600}.term i{color:#8f97aa;font-style:normal}
+.st{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:640}
+.n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:760}
+.ask{background:var(--accent);color:#fff;border-radius:16px;padding:16px 24px;font-size:28px;line-height:1.25;font-weight:680}
+[data-theme="dark"] .ask{color:#0f1320}
+.person{flex:1;background:var(--card);border:2px solid var(--accent2);border-radius:18px;padding:28px 22px;display:flex;gap:16px;align-items:center}
+.person.next{border:2px dashed var(--line)}
+.av{flex:none;width:72px;height:72px;border-radius:50%;background:var(--chip2);color:var(--accent2);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:760}
+.next .av{background:var(--chip);color:var(--accent)}
+.person b{font-size:24px;display:block}.person span{font-size:18px;color:var(--mute);display:block;line-height:1.3;margin-top:2px}
+.person em{font-style:normal;font-size:19px;line-height:1.3;display:block;margin-top:6px}
+.tlr{display:flex;position:relative;flex:1}
+.tlr::before{content:"";position:absolute;left:10px;right:calc(25% - 24px);top:10px;height:4px;border-radius:2px;background:var(--line)}
+.tl{flex:1;position:relative}
+.pt{width:24px;height:24px;border-radius:50%;background:var(--accent);margin-bottom:8px}
+.pt.e{background:var(--accent2)}
+.tl .d{font-size:17px;font-weight:740;color:var(--accent)}.tl .w{font-size:21px;margin-top:2px}
+.quote{border-left:4px solid var(--accent);padding:2px 0 2px 16px;font-size:20px;line-height:1.35}
+.quote span{font-size:16px;color:var(--mute);margin-left:8px}
+#bar{position:fixed;left:0;top:0;height:4px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform 200ms ease-out;z-index:5}
+#num{position:fixed;right:20px;bottom:14px;font-size:15px;color:var(--mute);z-index:5}
+.keys{position:absolute;left:64px;bottom:14px;font-size:14px;color:var(--mute)}
+.say{font-size:64px;line-height:1.14;font-weight:760;letter-spacing:-.02em;max-width:1050px}
+.why{font-size:24px;color:var(--mute);margin-top:26px}
+.tb{width:100%;border-collapse:collapse;font-size:25px;align-self:flex-start}
+.tb th{text-align:left;font-size:19px;font-weight:640;color:var(--mute);padding:12px 20px;border-bottom:2px solid var(--line)}
+.tb td{padding:34px 20px;border-bottom:1px solid var(--line)}.tb td:first-child{font-weight:700}
+.tb .pick td{background:var(--chip2)}
+.fact.pt3{flex-direction:row;align-items:center;justify-content:flex-start;gap:22px}.pt3 b{font-size:27px}.pt3 p{color:var(--mute);margin-top:4px}
+.run{opacity:0}
+.slide.on .run{opacity:1;animation:run 6s linear infinite}
+@keyframes run{from{offset-distance:0%}to{offset-distance:100%}}
+body.grid #deck{transform:none!important;width:100%;height:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px}
+body.grid #stage{position:static;display:block;overflow:auto;height:100%}
+body.grid .slide{position:relative;visibility:visible;opacity:1;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+body.grid .slide .in{transform:scale(var(--g,.3));transform-origin:top left;width:1280px;height:720px}
+details.notes{display:none}
+@media (prefers-reduced-motion: reduce){.slide,#bar{transition:none}.slide.on .run{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent2)"/></marker>
+<symbol id="p" viewBox="0 0 40 44"><circle cx="20" cy="12" r="10"/><path d="M2 44c0-12 8-18 18-18s18 6 18 18z"/></symbol>
+<symbol id="pin" viewBox="0 0 30 30"><path d="M15 1a14 14 0 1 1 0 28H1V15A14 14 0 0 1 15 1z" fill="var(--accent2)"/></symbol>
+<symbol id="ai" viewBox="0 0 40 40"><path d="M20 2l4.6 13.4L38 20l-13.4 4.6L20 38l-4.6-13.4L2 20l13.4-4.6z" fill="var(--accent)"/></symbol>
+</defs></svg>
+<div id="bar"></div>
+<div id="stage"><div id="deck">
+
+<!--
+  DECK STARTER. Copy this file, delete the scenes you do not use, fill the rest.
+  Each slide starts at a "SCENE name:" comment. Rules: SKILL.md in the parent folder.
+  Keys: arrows or space = move, Esc = overview, F = full screen, N = notes, T = light or dark.
+  URL: #4 opens slide 4, ?grid opens the overview, ?theme=dark or ?theme=light sets the theme.
+-->
+<!-- SCENE three-pictures: three separate examples of one problem -->
+<section class="slide" data-scene="three-pictures"><div class="in">
+  <div class="tags"><div class="tag">three-pictures</div></div>
+  <h2>Three moments, one problem</h2>
+  <div class="fill">
+    <div class="scene"><svg viewBox="0 0 340 340"><rect class="ca" x="95" y="130" width="150" height="80" rx="40"/><text x="170" y="178" text-anchor="middle" font-size="23" font-weight="700">1 hour</text>
+      <g fill="var(--mute)"><use href="#p" x="75" y="62" width="44" height="48"/><use href="#p" x="148" y="50" width="44" height="48"/><use href="#p" x="221" y="62" width="44" height="48"/><use href="#p" x="75" y="230" width="44" height="48"/><use href="#p" x="148" y="242" width="44" height="48"/><use href="#p" x="221" y="230" width="44" height="48"/><use href="#p" x="20" y="145" width="44" height="48"/><use href="#p" x="276" y="145" width="44" height="48"/></g></svg>
+      <div class="cap">Everyone, same hour<small>for an answer one person has</small></div></div>
+    <div class="scene"><svg viewBox="0 0 340 340"><text x="20" y="52" font-size="18" class="mut">March</text><path class="cg" d="M34 64h206a14 14 0 0 1 14 14v42a14 14 0 0 1-14 14H50l-18 16v-16a14 14 0 0 1-12-14V78a14 14 0 0 1 14-14z"/><text x="42" y="107" font-size="22" font-weight="650">We chose A &#10003;</text>
+      <path class="l" d="M170 160v34" stroke-dasharray="2 9"/>
+      <text x="320" y="202" font-size="18" class="mut" text-anchor="end">July</text><path class="cr" d="M66 214h240a14 14 0 0 1 14 14v42a14 14 0 0 1-12 14v16l-18-16H66a14 14 0 0 1-14-14v-42a14 14 0 0 1 14-14z"/><text x="186" y="257" font-size="22" font-weight="650" text-anchor="middle">Why A, not B?</text></svg>
+      <div class="cap">Decided, then asked again<small>nobody could find the reason</small></div></div>
+    <div class="scene"><svg viewBox="0 0 340 340"><rect class="c" x="40" y="38" width="260" height="44" rx="10"/><rect x="60" y="54" width="170" height="12" rx="6" fill="var(--line)"/><rect class="c" x="40" y="92" width="260" height="44" rx="10"/><rect x="60" y="108" width="210" height="12" rx="6" fill="var(--line)"/>
+      <rect class="cr" x="28" y="146" width="284" height="56" rx="12"/><text x="170" y="181" text-anchor="middle" font-size="21" font-weight="650">"I will send it Friday"</text>
+      <g opacity=".6"><rect class="c" x="40" y="212" width="260" height="40" rx="10"/><rect x="60" y="226" width="150" height="12" rx="6" fill="var(--line)"/></g><g opacity=".3"><rect class="c" x="40" y="262" width="260" height="40" rx="10"/><rect x="60" y="276" width="190" height="12" rx="6" fill="var(--line)"/></g></svg>
+      <div class="cap">A promise inside a thread<small>it scrolls away</small></div></div>
+  </div>
+</div>
+<details class="notes"><summary>Notes</summary>Use for a problem that shows up in different places. Each picture is one real, dated moment. Never more than three.</details></section>
+
+<!-- SCENE loop: a cost or habit that repeats -->
+<section class="slide" data-scene="loop"><div class="in">
+  <div class="tags"><div class="tag">loop</div></div>
+  <h2>The same cost comes back every round</h2>
+  <div class="fill"><div class="scene"><svg viewBox="0 0 1110 480">
+    <path class="lr" d="M330 70A170 170 0 1 1 329 70" stroke-dasharray="4 10"/>
+    <circle class="run" r="11" fill="var(--bad)" style="offset-path:path('M330 70A170 170 0 1 1 329 70')"/>
+    <g text-anchor="middle" font-size="22" font-weight="680"><rect class="cr" x="230" y="38" width="200" height="64" rx="16"/><text x="330" y="78">Question</text><rect class="c" x="410" y="208" width="180" height="64" rx="16"/><text x="500" y="248">Meeting</text><rect class="c" x="215" y="378" width="230" height="64" rx="16"/><text x="330" y="418">Answer in heads</text><rect class="c" x="70" y="208" width="180" height="64" rx="16"/><text x="160" y="248">Forgotten</text></g>
+    <text x="700" y="215" font-size="76" font-weight="780" class="red">3 hours</text>
+    <text x="700" y="262" font-size="26" font-weight="640">lost in every round</text>
+    <text x="700" y="298" font-size="19" class="mut">example number, put the sourced one here</text>
+  </svg></div></div>
+</div>
+<details class="notes"><summary>Notes</summary>Use when the pain is repetition. One number on the right, with its source in these notes. No number: drop the right side and center the loop.</details></section>
+
+<!-- SCENE stacking-up: several changes that land together (not a chart) -->
+<section class="slide" data-scene="stacking-up"><div class="in">
+  <div class="tags"><div class="tag">stacking-up</div></div>
+  <h2>Four changes land on the same team</h2>
+  <div class="fill"><div class="scene"><svg viewBox="0 0 1110 480">
+    <g text-anchor="middle" font-size="23" font-weight="680">
+    <rect class="ca" x="20" y="350" width="250" height="110" rx="16"/><text x="145" y="413">New squads</text>
+    <rect class="ca" x="293" y="250" width="250" height="210" rx="16"/><text x="418" y="363">App rollout</text>
+    <rect class="ca" x="566" y="150" width="250" height="310" rx="16"/><text x="691" y="313">System move</text>
+    <rect class="ca" x="839" y="50" width="250" height="410" rx="16"/><text x="964" y="263">3 open seats</text></g>
+    <g font-size="19"><text x="20" y="334" class="mut">Nov</text><text x="293" y="234" class="mut">Dec</text><text x="566" y="134" class="mut">Jan</text><text x="839" y="34" class="mut">Feb</text></g>
+    <text x="20" y="60" font-size="30" font-weight="720">Load goes up</text><text x="20" y="98" font-size="30" font-weight="720">every month</text>
+  </svg></div></div>
+</div>
+<details class="notes"><summary>Notes</summary>The steps show order, not amounts. If you have real amounts, draw a real chart instead (dataviz skill), because people read height as data.</details></section>
+
+<!-- SCENE flow-with-return: how the idea works, in 3 or 4 steps that feed back -->
+<section class="slide" data-scene="flow-with-return"><div class="in">
+  <div class="tags"><div class="tag">flow-with-return</div></div>
+  <h2>Ask once, and every answer improves the next version</h2>
+  <div class="fill"><div class="scene"><svg viewBox="0 0 1110 480">
+    <path class="la" d="M240 120H292" marker-end="url(#aa)"/><path class="la" d="M532 120H577" marker-end="url(#aa)"/><path class="la" d="M817 120H862" marker-end="url(#aa)"/>
+    <path class="lg" d="M985 214v46a20 20 0 0 1-20 20H435a20 20 0 0 1-20-20v-40" marker-end="url(#ag)"/>
+    <text x="700" y="256" text-anchor="middle" font-size="21" font-weight="680" class="grn">next version, same link</text>
+    <circle class="run" r="9" fill="var(--accent)" style="offset-path:path('M985 214V280H415V214')"/>
+    <g text-anchor="middle" font-size="22" font-weight="680"><rect class="c" x="10" y="30" width="225" height="180" rx="20"/><text x="122" y="118" font-size="70" font-weight="780" class="mut">?</text><text x="122" y="168">A question</text>
+    <rect class="ca" x="302" y="30" width="225" height="180" rx="20"/><use href="#ai" x="383" y="52" width="62" height="62"/><text x="414" y="152">AI builds</text><text x="414" y="180">the page</text>
+    <rect class="cg" x="587" y="30" width="225" height="180" rx="20"/><use href="#p" x="640" y="54" width="50" height="56" fill="var(--accent2)"/><use href="#pin" x="712" y="60" width="44" height="44"/><text x="700" y="152">The team</text><text x="700" y="180">comments</text>
+    <rect class="ca" x="872" y="30" width="225" height="180" rx="20"/><use href="#ai" x="953" y="52" width="62" height="62"/><text x="984" y="152">AI reads</text><text x="984" y="180">every answer</text></g>
+    <g font-size="24" font-weight="680">
+    <rect class="cg" x="10" y="340" width="345" height="112" rx="18"/><text x="38" y="390">Part one</text><text x="38" y="420" font-size="18" class="grn">in use today</text>
+    <rect class="cg" x="382" y="340" width="345" height="112" rx="18"/><text x="410" y="390">Part two</text><text x="410" y="420" font-size="18" class="grn">in use today</text>
+    <rect class="dash" x="755" y="340" width="345" height="112" rx="18"/><text x="783" y="390">Part three</text><text x="783" y="420" font-size="18" class="wrn">not built yet</text></g>
+  </svg></div></div>
+</div>
+<details class="notes"><summary>Notes</summary>The center picture of most pitch decks. The strip below is honest about what exists: green is live, dashed amber is not built.</details></section>
+
+<!-- SCENE compare-rows: your way against the alternatives -->
+<section class="slide" data-scene="compare-rows"><div class="in">
+  <div class="tags"><div class="tag">compare-rows</div></div>
+  <h2>People answer on their own time, and the answer stays</h2>
+  <div class="fill"><div class="scene"><svg viewBox="0 0 1110 480">
+    <text x="330" y="32" font-size="19" class="mut">Who has to be there</text><text x="770" y="32" font-size="19" class="mut">Where the answer ends up</text>
+    <rect class="c" x="4" y="50" width="1100" height="126" rx="16"/><text x="30" y="121" font-size="25" font-weight="700">Meeting</text><g fill="var(--bad)"><use href="#p" x="330" y="92" width="38" height="42"/><use href="#p" x="376" y="92" width="38" height="42"/><use href="#p" x="422" y="92" width="38" height="42"/><use href="#p" x="468" y="92" width="38" height="42"/><use href="#p" x="514" y="92" width="38" height="42"/></g><path class="l" d="M640 113h90" marker-end="url(#ah)"/><text x="770" y="121" font-size="23" font-weight="640">In people's heads</text>
+    <rect class="c" x="4" y="192" width="1100" height="126" rx="16"/><text x="30" y="263" font-size="25" font-weight="700">Chat thread</text><g fill="var(--mute)"><use href="#p" x="330" y="234" width="38" height="42"/><use href="#p" x="376" y="234" width="38" height="42"/></g><g opacity=".3" fill="var(--mute)"><use href="#p" x="422" y="234" width="38" height="42"/><use href="#p" x="468" y="234" width="38" height="42"/></g><path class="l" d="M640 255h90" marker-end="url(#ah)"/><text x="770" y="263" font-size="23" font-weight="640">Scrolled away</text>
+    <rect class="cg" x="4" y="334" width="1100" height="126" rx="16"/><text x="30" y="405" font-size="25" font-weight="700">Shared page</text><g fill="var(--accent2)"><use href="#p" x="330" y="376" width="38" height="42"/><use href="#p" x="432" y="376" width="38" height="42"/><use href="#p" x="534" y="376" width="38" height="42"/></g><g font-size="18"><text x="374" y="404" class="mut">9am</text><text x="476" y="404" class="mut">2pm</text><text x="578" y="404" class="mut">Wed</text></g><path class="lg" d="M640 397h90" marker-end="url(#ag)"/><use href="#pin" x="770" y="380" width="32" height="32"/><text x="816" y="405" font-size="23" font-weight="700">Behind one link</text>
+  </svg></div></div>
+</div>
+<details class="notes"><summary>Notes</summary>Your option is the last row and the only green one. Two columns at most: what it costs, what you get.</details></section>
+
+<!-- SCENE real-screen: proof, a real screenshot or video plus facts -->
+<section class="slide" data-scene="real-screen"><div class="in">
+  <div class="tags"><div class="tag">real-screen</div></div>
+  <h2>Four leads corrected the list by commenting on it</h2>
+  <div class="fill">
+    <div class="shot" style="flex:none;width:838px"><svg viewBox="0 0 838 534" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%"><rect width="838" height="534" fill="var(--card)"/><rect width="838" height="44" fill="var(--line)"/><circle cx="26" cy="22" r="7" fill="var(--bad)"/><circle cx="48" cy="22" r="7" fill="var(--warn)"/><circle cx="70" cy="22" r="7" fill="var(--accent2)"/><text x="419" y="280" text-anchor="middle" font-size="28" font-weight="680">Put the real screenshot or video here</text><text x="419" y="316" text-anchor="middle" font-size="19" class="mut">never a drawn mock of a product that exists</text></svg></div>
+    <div class="col" style="flex:1">
+      <div class="fact"><div class="big">26</div><p>comments on one page</p></div>
+      <div class="fact"><div class="big">4</div><p>leads, each on their own time</p></div>
+      <div class="fact"><div class="big">1</div><p>link, always the latest</p></div>
+    </div>
+  </div>
+</div>
+<details class="notes"><summary>Notes</summary>If you demo live, this slide is the backup. Inline the image as a data URI. Inline the video too when the room may have no Wi-Fi.</details></section>
+
+<!-- SCENE marked-steps: how to do it, three steps with the click marked -->
+<section class="slide" data-scene="marked-steps"><div class="in">
+  <div class="tags"><div class="tag">marked-steps</div></div>
+  <h2>Three clicks, then it works</h2>
+  <div class="fill">
+    <div class="col" style="flex:1"><div class="st"><span class="n">1</span>Open settings</div><div class="scene"><svg viewBox="0 0 320 400"><rect class="c" x="20" y="40" width="280" height="320" rx="14"/><g fill="var(--line)"><rect x="44" y="72" width="130" height="16" rx="8"/><rect x="44" y="122" width="230" height="12" rx="6"/><rect x="44" y="152" width="190" height="12" rx="6"/><rect x="44" y="182" width="210" height="12" rx="6"/></g><rect x="170" y="290" width="106" height="44" rx="10" fill="var(--accent)"/><rect x="160" y="280" width="126" height="64" rx="16" fill="none" stroke="var(--bad)" stroke-width="5"/></svg></div></div>
+    <div class="col" style="flex:1"><div class="st"><span class="n">2</span>Pick the tool</div><div class="scene"><svg viewBox="0 0 320 400"><rect class="c" x="20" y="40" width="280" height="320" rx="14"/><rect class="c" x="44" y="80" width="108" height="108" rx="12"/><rect class="ca" x="168" y="80" width="108" height="108" rx="12"/><rect class="c" x="44" y="212" width="108" height="108" rx="12"/><rect class="c" x="168" y="212" width="108" height="108" rx="12"/><use href="#ai" x="198" y="110" width="48" height="48"/><rect x="158" y="70" width="128" height="128" rx="18" fill="none" stroke="var(--bad)" stroke-width="5"/></svg></div></div>
+    <div class="col" style="flex:1"><div class="st"><span class="n">3</span>Share the link</div><div class="scene"><svg viewBox="0 0 320 400"><path class="lg" d="M160 170V216" marker-end="url(#ag)"/><path class="lg" d="M126 170L82 228" marker-end="url(#ag)"/><path class="lg" d="M194 170L238 228" marker-end="url(#ag)"/><rect class="cg" x="80" y="76" width="160" height="88" rx="14"/><use href="#pin" x="141" y="101" width="38" height="38"/><g fill="var(--accent2)"><use href="#p" x="42" y="244" width="54" height="60"/><use href="#p" x="133" y="244" width="54" height="60"/><use href="#p" x="224" y="244" width="54" height="60"/></g></svg></div></div>
+  </div>
+</div>
+<details class="notes"><summary>Notes</summary>Replace the drawn windows with real screenshots. Mark one click per picture with one red box.</details></section>
+
+<!-- SCENE system-and-run: technical proof, the parts plus the command -->
+<section class="slide" data-scene="system-and-run"><div class="in">
+  <div class="tags"><div class="tag">system-and-run</div></div>
+  <h2>It runs in one small container</h2>
+  <div class="fill" style="flex-direction:column;gap:16px">
+    <div class="scene" style="flex:1.3;padding:12px 18px"><svg viewBox="0 0 1110 230">
+      <path class="la" d="M220 90h76" marker-end="url(#aa)"/><path class="la" d="M524 90h76" marker-end="url(#aa)"/><path class="la" d="M828 90h76" marker-end="url(#aa)"/><path class="lg" d="M1009 162v28a16 16 0 0 1-16 16H125a16 16 0 0 1-16-16v-20" marker-end="url(#ag)"/><rect x="440" y="190" width="240" height="32" fill="var(--card)"/><text x="560" y="213" text-anchor="middle" font-size="19" font-weight="640" class="grn">comments come back</text>
+      <g text-anchor="middle" font-size="21" font-weight="680"><rect class="ca" x="6" y="18" width="206" height="140" rx="16"/><use href="#ai" x="85" y="32" width="48" height="48"/><text x="109" y="112">Writer</text><text x="109" y="138" font-size="18" class="mut" font-weight="500">makes the page</text>
+      <rect class="c" x="306" y="18" width="210" height="140" rx="16"/><g transform="translate(383 32)" fill="none" stroke="var(--mute)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect width="56" height="48" rx="6"/><path d="M20 16l-9 8 9 8M36 16l9 8-9 8"/></g><text x="411" y="112">page.html</text><text x="411" y="138" font-size="18" class="mut" font-weight="500">one file</text>
+      <rect class="cg" x="610" y="18" width="210" height="140" rx="16"/><g transform="translate(684 36)" fill="var(--accent2)"><rect y="24" width="18" height="16"/><rect x="22" y="24" width="18" height="16"/><rect x="44" y="24" width="18" height="16"/><rect x="22" y="4" width="18" height="16"/><rect x="44" y="4" width="18" height="16"/></g><text x="715" y="112">Container</text><text x="715" y="138" font-size="18" class="mut" font-weight="500">serves the page</text>
+      <rect class="c" x="914" y="18" width="190" height="140" rx="16"/><g fill="var(--mute)"><use href="#p" x="950" y="36" width="36" height="42"/><use href="#p" x="991" y="36" width="36" height="42"/><use href="#p" x="1032" y="36" width="36" height="42"/></g><text x="1009" y="112">The team</text><text x="1009" y="138" font-size="18" class="mut" font-weight="500">opens one link</text></g>
+      </svg></div>
+    <div class="term" style="flex:1;font-size:20px"><i># 1. build</i>
+<b>$</b> docker build -t my-pages .
+
+<i># 2. run</i>
+<b>$</b> docker run -d -p 8787:8787 my-pages</div>
+  </div>
+</div>
+<details class="notes"><summary>Notes</summary>Only for a room that asks how it runs. Mark it as skippable in the timing plan. Paste commands you have really run.</details></section>
+
+<!-- SCENE hub: many sources in, one place, many people out -->
+<section class="slide" data-scene="hub"><div class="in">
+  <div class="tags"><div class="tag">hub</div><div class="tag opt">Not built yet</div></div>
+  <h2>One shared list of who owes what, by when</h2>
+  <div class="fill"><div class="scene"><svg viewBox="0 0 1110 480">
+    <g font-size="21" font-weight="640" text-anchor="middle"><rect class="c" x="6" y="80" width="220" height="76" rx="14"/><text x="116" y="125">Chat</text><rect class="c" x="6" y="202" width="220" height="76" rx="14"/><text x="116" y="247">Meeting</text><rect class="c" x="6" y="324" width="220" height="76" rx="14"/><text x="116" y="369">Email</text></g>
+    <path class="la" d="M232 118C290 118 290 210 342 217" marker-end="url(#aa)"/><path class="la" d="M232 240H342" marker-end="url(#aa)"/><path class="la" d="M232 362C290 362 290 270 342 263" marker-end="url(#aa)"/>
+    <rect class="ca" x="352" y="50" width="430" height="380" rx="20"/><text x="376" y="90" font-size="23" font-weight="720">Shared list</text><text x="758" y="90" font-size="18" class="mut" text-anchor="end">example rows</text>
+    <g font-size="18"><text x="384" y="134" class="mut">Who owes</text><text x="522" y="134" class="mut">Who waits</text><text x="672" y="134" class="mut">By when</text></g>
+    <g font-size="20" font-weight="640"><rect class="c" x="366" y="150" width="402" height="76" rx="12"/><use href="#p" x="384" y="169" width="32" height="36" fill="var(--accent)"/><text x="424" y="195">Ana</text><use href="#p" x="522" y="169" width="32" height="36" fill="var(--mute)"/><text x="562" y="195">Ben</text><text x="672" y="195">Thu</text>
+    <rect class="c" x="366" y="240" width="402" height="76" rx="12"/><use href="#p" x="384" y="259" width="32" height="36" fill="var(--accent)"/><text x="424" y="285">Ben</text><use href="#p" x="522" y="259" width="32" height="36" fill="var(--mute)"/><text x="562" y="285">Cara</text><text x="672" y="285">Fri</text>
+    <rect class="cg" x="366" y="330" width="402" height="76" rx="12"/><use href="#p" x="384" y="349" width="32" height="36" fill="var(--accent2)"/><text x="424" y="375">Cara</text><use href="#p" x="522" y="349" width="32" height="36" fill="var(--mute)"/><text x="562" y="375">Ana</text><text x="672" y="375" class="grn">Done &#10003;</text></g>
+    <path class="lg" d="M790 217C842 210 842 118 884 118" marker-end="url(#ag)"/><path class="lg" d="M790 240H884" marker-end="url(#ag)"/><path class="lg" d="M790 263C842 270 842 362 884 362" marker-end="url(#ag)"/>
+    <g font-size="20" font-weight="640"><rect class="cg" x="894" y="80" width="210" height="76" rx="14"/><use href="#ai" x="910" y="102" width="32" height="32"/><text x="954" y="125">Remind Ana</text><rect class="cg" x="894" y="202" width="210" height="76" rx="14"/><use href="#ai" x="910" y="224" width="32" height="32"/><text x="954" y="247">Remind Ben</text><rect class="cg" x="894" y="324" width="210" height="76" rx="14"/><use href="#ai" x="910" y="346" width="32" height="32"/><text x="954" y="369">Remind Cara</text></g>
+  </svg></div></div>
+</div>
+<details class="notes"><summary>Notes</summary>Show real rows inside the hub, so the audience sees what is stored. Say "example rows" when they are examples.</details></section>
+
+<!-- SCENE before-after: the end result as two pictures of the same people -->
+<section class="slide" data-scene="before-after"><div class="in">
+  <div class="tags"><div class="tag">before-after</div></div>
+  <h2>From everyone chasing everyone, to one place</h2>
+  <div class="fill">
+    <div class="scene"><svg viewBox="0 0 500 340"><path class="lr" d="M250 50L95 140M250 50L405 140M250 50L150 290M250 50L350 290M95 140L405 140M95 140L150 290M95 140L350 290M405 140L150 290M405 140L350 290M150 290L350 290" opacity=".75"/><g fill="var(--mute)"><circle cx="250" cy="50" r="38" class="c"/><use href="#p" x="229" y="26" width="42" height="46"/><circle cx="95" cy="140" r="38" class="c"/><use href="#p" x="74" y="116" width="42" height="46"/><circle cx="405" cy="140" r="38" class="c"/><use href="#p" x="384" y="116" width="42" height="46"/><circle cx="150" cy="290" r="38" class="c"/><use href="#p" x="129" y="266" width="42" height="46"/><circle cx="350" cy="290" r="38" class="c"/><use href="#p" x="329" y="266" width="42" height="46"/></g></svg><div class="cap" style="text-align:center">Today</div></div>
+    <div class="scene" style="border:2px solid var(--accent2)"><svg viewBox="0 0 500 340"><path class="lg" d="M250 90V130M133 151L190 166M367 151L310 166M176 260L212 228M324 260L288 228"/><rect class="cg" x="194" y="134" width="112" height="90" rx="12"/><rect x="212" y="154" width="56" height="8" rx="4" fill="var(--accent2)"/><rect x="212" y="172" width="74" height="8" rx="4" fill="var(--accent2)" opacity=".4"/><rect x="212" y="190" width="44" height="8" rx="4" fill="var(--accent2)" opacity=".4"/><use href="#pin" x="290" y="118" width="32" height="32"/><g fill="var(--accent2)"><circle cx="250" cy="50" r="38" class="c"/><use href="#p" x="229" y="26" width="42" height="46"/><circle cx="95" cy="140" r="38" class="c"/><use href="#p" x="74" y="116" width="42" height="46"/><circle cx="405" cy="140" r="38" class="c"/><use href="#p" x="384" y="116" width="42" height="46"/><circle cx="150" cy="290" r="38" class="c"/><use href="#p" x="129" y="266" width="42" height="46"/><circle cx="350" cy="290" r="38" class="c"/><use href="#p" x="329" y="266" width="42" height="46"/></g></svg><div class="cap" style="text-align:center">After</div></div>
+  </div>
+  <div class="fill" style="flex:none;gap:16px">
+    <div class="fact m"><p>We count</p><p>Meetings replaced</p></div>
+    <div class="fact m"><p>We count</p><p>Days from question to answer</p></div>
+  </div>
+</div>
+<details class="notes"><summary>Notes</summary>Same people, same positions, only the lines change. That makes the difference visible in one second.</details></section>
+
+<!-- SCENE people-dates-ask: last slide, who, when, and one yes or no question -->
+<section class="slide" data-scene="people-dates-ask"><div class="in">
+  <div class="tags"><div class="tag">people-dates-ask</div></div>
+  <h2>Start small: two people, four weeks</h2>
+  <div class="fill" style="flex:none">
+    <div class="person"><div class="av">A</div><div><b>Ana</b><span>Product</span><em>Reviews specs on a page</em></div></div>
+    <div class="person"><div class="av">B</div><div><b>Ben</b><span>Engineering</span><em>Runs the container</em></div></div>
+    <div class="person next"><div class="av">C</div><div><b>Cara</b><span>Next in line</span><em>Joins after the results</em></div></div>
+  </div>
+  <div class="fill" style="align-items:center"><div class="tlr">
+    <div class="tl"><div class="pt"></div><div class="d">Today</div><div class="w">Go</div></div>
+    <div class="tl"><div class="pt"></div><div class="d">Week 1</div><div class="w">Set up</div></div>
+    <div class="tl"><div class="pt"></div><div class="d">Week 2</div><div class="w">Mid-point check</div></div>
+    <div class="tl"><div class="pt e"></div><div class="d">Week 4</div><div class="w">Results</div></div>
+  </div></div>
+  <div class="ask">Can we start with Ana and Ben this week?</div>
+  <div class="quote">Closing quote goes here.<span>Origin or speaker</span></div>
+</div>
+<details class="notes"><summary>Notes</summary>One question that takes a yes or a no. Ask it, then stop talking.</details></section>
+
+<!-- SCENE text-statement: one sentence the room must remember -->
+<section class="slide" data-scene="text-statement"><div class="in">
+  <div class="tags"><div class="tag">text-statement</div></div>
+  <div class="fill" style="align-items:center"><div><h2 class="say">We stop building new storefronts until the first one is live.</h2><p class="why">Decided 1 March by the product leads</p></div></div>
+</div>
+<details class="notes"><summary>Notes</summary>For a decision, a policy or a quote. The exact words are the content, so a picture would compete with them.</details></section>
+
+<!-- SCENE text-table: exact values people will check or compare -->
+<section class="slide" data-scene="text-table"><div class="in">
+  <div class="tags"><div class="tag">text-table</div></div>
+  <h2>Three options, and B is the only one ready by March</h2>
+  <div class="fill"><table class="tb"><thead><tr><th>Option</th><th>Cost per month</th><th>Ready</th><th>Main risk</th></tr></thead><tbody>
+    <tr><td>A. Buy</td><td>$4,000</td><td>May</td><td>Contract lock-in</td></tr>
+    <tr class="pick"><td>B. Extend ours</td><td>$900</td><td>March</td><td>One engineer knows it</td></tr>
+    <tr><td>C. Build new</td><td>$2,500</td><td>August</td><td>Late for the launch</td></tr></tbody></table></div>
+</div>
+<details class="notes"><summary>Notes</summary>For values the room will read one by one. Five rows at most, the recommended row tinted.</details></section>
+
+<!-- SCENE text-points: three or four separate points with no shape between them -->
+<section class="slide" data-scene="text-points"><div class="in">
+  <div class="tags"><div class="tag">text-points</div></div>
+  <h2>Three things must be true before launch</h2>
+  <div class="fill col">
+    <div class="fact pt3"><span class="n">1</span><div><b>Payments pass a live test</b><p>Ben, by Thursday</p></div></div>
+    <div class="fact pt3"><span class="n">2</span><div><b>Support has the answer sheet</b><p>Cara, by Friday</p></div></div>
+    <div class="fact pt3"><span class="n">3</span><div><b>Legal signs the terms</b><p>Ana, by Monday</p></div></div>
+  </div>
+</div>
+<details class="notes"><summary>Notes</summary>For points that do not connect to each other. If one leads to the next, it is a flow, so draw it.</details></section>
+
+
+</div></div>
+<div id="num"></div>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')],deck=document.getElementById('deck'),bar=document.getElementById('bar'),num=document.getElementById('num');
+  let cur=0,notes=false;
+  function fit(){if(document.body.classList.contains('grid')){deck.style.transform='';deck.style.setProperty('--g',slides[0].clientWidth/1280);return}deck.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+')'}
+  function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>{s.classList.toggle('on',k===cur);if(k!==cur)s.querySelectorAll('video').forEach(v=>v.pause())});bar.style.transform='scaleX('+((cur+1)/slides.length)+')';num.textContent=(cur+1)+' / '+slides.length;if(location.hash!=='#'+(cur+1))history.replaceState(null,'','#'+(cur+1));showNotes()}
+  function showNotes(){document.querySelectorAll('details.notes').forEach(d=>{d.style.display='none'});if(notes){const d=slides[cur].querySelector('details.notes');if(d){d.open=true;d.style.cssText='display:block;position:absolute;left:64px;right:64px;bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px;line-height:1.4;color:var(--mute)'}}}
+  function grid(on){document.body.classList.toggle('grid',on);fit()}
+  addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('input,textarea,[contenteditable]'))return;
+    const k=e.key;
+    if(e.target.tagName==='VIDEO'&&k===' ')return;
+    if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();if(document.body.classList.contains('grid'))grid(false);go(cur+1)}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1)}
+    else if(k==='Escape'){grid(!document.body.classList.contains('grid'))}
+    else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+    else if(k==='t'||k==='T'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark'}
+    else if(k==='n'||k==='N'){notes=!notes;showNotes()}
+    else if(k==='Home'){go(0)}else if(k==='End'){go(slides.length-1)}
+  });
+  slides.forEach((s,k)=>s.addEventListener('click',()=>{if(document.body.classList.contains('grid')){grid(false);go(k)}}));
+  addEventListener('resize',fit);
+  window.ArtifactComments={state:()=>({slide:cur+1}),restore:s=>go(((s&&s.slide)||parseInt(s,10)||1)-1),
+    isCurrent:s=>s&&s.slide!=null?s.slide===cur+1:undefined,label:s=>'Slide '+((s&&s.slide)||'?'),
+    search:test=>{const was=cur;for(let k=0;k<slides.length;k++){go(k);if(test())return true}go(was);return false}};
+  const q=new URLSearchParams(location.search);
+  if(q.get('theme')==='dark'||(!q.get('theme')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';
+  slides.forEach(s=>s.style.transition='none');
+  fit();go((parseInt(location.hash.slice(1),10)||1)-1);
+  if(q.has('grid'))grid(true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>slides.forEach(s=>s.style.transition='')));
+})();
+</script>
+</body>
+</html>

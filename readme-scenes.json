@@ -1,0 +1,92 @@
+{
+  "theme": {
+    "paper": "#F1F3EE",
+    "field": "#0D453E",
+    "ink": "#072B27",
+    "signal": "#C8F751",
+    "warn": "#F2A65A"
+  },
+  "scenes": [
+    {
+      "name": "hero",
+      "template": "hero",
+      "gif": "docs/hero.gif",
+      "still": "docs/hero.png",
+      "still_at": 7.6,
+      "seconds": 9,
+      "alt": "Animated. On the left, the headline \"Slides that show the idea, not a wall of text\". On the right, a terminal types \"Make a deck to pitch the new onboarding flow.\", then writes one takeaway per slide, suggests picture, screen, chart or text for each, asks one question and builds from 14 ready scenes. A card lands: deck ready for your review, with one HTML file that presents from a browser, pictures where they help and text where words matter, and one slide flagged because it needs a real screenshot.",
+      "data": {
+        "eyebrow": "deck-visuals · for Claude and Codex",
+        "title": "Slides that **show the idea**, not a wall of text",
+        "subtitle": "Your AI suggests a picture, a real screen, a chart or plain text for every slide. You answer once. It builds the deck.",
+        "prompt": "Make a deck to pitch the new onboarding flow.",
+        "lines": [
+          "writing one takeaway per slide",
+          "suggesting picture, screen, chart or text",
+          "asking you once: as suggested?",
+          "building from 14 ready scenes"
+        ],
+        "result": {
+          "title": "Deck ready for your review",
+          "items": [
+            "One HTML file, presents from a browser",
+            "Pictures where they help, text where words matter",
+            { "text": "1 slide needs a real screenshot from you", "warn": true }
+          ]
+        },
+        "footnote": "Not every slide gets a picture. **You decide.**"
+      }
+    },
+    {
+      "name": "before-after",
+      "template": "before-after",
+      "gif": "docs/before-after.gif",
+      "seconds": 12,
+      "alt": "Animated before and after. Before: six cards pile up about a typical AI-made deck. Every slide is five bullets. People read ahead and stop listening. Icons decorate and say nothing. Red means bad on one slide and brand on the next. A feature that is not built looks finished. You say more visual and every slide gets a picture. A wipe turns the label to After: a terminal runs \"Make this deck more visual.\" and five outcomes appear: each slide gets the treatment its message needs, you approve the plan before anything is built, each colour keeps one meaning, unbuilt parts carry a dashed tag, and decisions and exact values stay as text.",
+      "data": {
+        "title": "Your AI-made deck today",
+        "time": "ten minutes before the meeting",
+        "caption": "Illustration of a typical AI-made deck.",
+        "before": [
+          { "tag": "bullets", "text": "Every slide is a title and five bullets." },
+          { "tag": "the room", "text": "People read ahead and stop listening to you." },
+          { "tag": "decoration", "text": "The icons look nice and say nothing." },
+          { "tag": "colour", "text": "Red means \"bad\" here and \"brand\" on the next slide." },
+          { "tag": "not built", "text": "A feature that does not exist yet looks finished." },
+          { "tag": "too far", "text": "You say \"more visual\". Now the price table is a picture too." }
+        ],
+        "prompt": "Make this deck more visual.",
+        "lines": [
+          "reading the titles in order",
+          "suggesting a treatment per slide",
+          "2 slides could go either way, asking you",
+          { "text": "Plan approved. Building from the starter.", "ok": true }
+        ],
+        "after": [
+          "Each slide gets the treatment its message needs.",
+          "You approve the plan before anything is built.",
+          "Each colour keeps one meaning in the whole deck.",
+          "Unbuilt parts carry a dashed \"not built yet\" tag.",
+          "Decisions and exact values stay as text."
+        ]
+      }
+    },
+    {
+      "name": "how-it-works",
+      "template": "how-it-works",
+      "gif": "docs/how-it-works.gif",
+      "seconds": 12,
+      "alt": "Animated diagram of four steps, left to right. 1, write the titles: one takeaway per slide, and the titles alone tell the story. 2, suggest: picture, real screen, chart or text, with a reason for each slide. 3, highlighted, you choose once: as suggested, more visual or more text, plus up to three toss-up slides. 4, build and look: copy scenes from starter.html, screenshot every slide, light and dark. Below, a loop line: want a slide changed? Say which one, and only that slide is redrawn.",
+      "data": {
+        "title": "How it works",
+        "steps": [
+          { "title": "Write the titles", "items": ["One takeaway per slide", "Titles alone tell the story"] },
+          { "title": "Suggest", "items": ["Picture, screen, chart or text", "A reason for every slide"] },
+          { "title": "You choose once", "highlight": true, "items": ["As suggested", "More visual, or more text", "Up to 3 toss-up slides"] },
+          { "title": "Build and look", "items": ["Scenes from `starter.html`", "Screenshot of every slide", "Light and dark"] }
+        ],
+        "loop": "Want a slide changed? Say which one, and only that slide is redrawn."
+      }
+    }
+  ]
+}

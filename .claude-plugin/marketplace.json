@@ -1,0 +1,17 @@
+{
+  "name": "deck-visuals",
+  "owner": {
+    "name": "Brian Arfi",
+    "url": "https://brianarfi.com"
+  },
+  "metadata": {
+    "description": "Build HTML slide decks that show ideas as pictures where a picture helps, and keep text where exact words matter."
+  },
+  "plugins": [
+    {
+      "name": "deck-visuals",
+      "source": "./",
+      "description": "Build HTML slide decks that show ideas as pictures where a picture helps, and keep text where exact words matter."
+    }
+  ]
+}
