@@ -1,4 +1,5 @@
 # python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
+import base64
 import json
 import re
 import subprocess
@@ -339,3 +340,16 @@ def test_a_slip_names_the_line_and_the_fix(lines, message):
     with pytest.raises(deck.Problem) as caught:
         deck.parse('# This title says what the slide shows\n' + lines + '\n')
     assert message in str(caught.value)
+
+
+@pytest.mark.parametrize('kind', list(CAT))
+def test_a_copied_example_builds_with_no_problem_in_both_themes(tmp_path, browser, kind):
+    example = CAT[kind]['example']
+    for name in re.findall(r'!\[[^\]]*\]\(([^)\s]+)\)', example):     # the reader brings their own pictures
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(base64.b64decode(PNG.split(',', 1)[1]))
+    tab = opened(tmp_path, browser, '# This title says what the slide shows\n@%s\n%s\n' % (kind, example))
+    for theme in ('light', 'dark'):
+        tab.eval('document.documentElement.dataset.theme="%s"' % theme)
+        assert tab.eval('DECK.check()') == []
+        assert tab.eval('DECK.check({contrast:true})') == []
