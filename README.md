@@ -22,10 +22,10 @@ For people who have to present something and get twelve slides of bullets back w
 ## Install
 
 <!-- install:start -->
-```
-Claude Code        claude plugin install deck-visuals --marketplace BrianArfi/deck-visuals
-Codex, Cursor and 40+ agents      npx skills add BrianArfi/deck-visuals
-claude.ai          download deck-visuals.zip from the latest release and upload it at claude.ai/customize/skills
+```text
+Claude Code                   claude plugin install deck-visuals --marketplace BrianArfi/deck-visuals
+Codex, Cursor and 40+ agents  npx skills add BrianArfi/deck-visuals
+claude.ai                     download deck-visuals.zip from https://github.com/BrianArfi/deck-visuals/releases/latest and upload it at claude.ai/customize/skills
 ```
 <!-- install:end -->
 
@@ -137,12 +137,12 @@ You no longer edit a starter HTML file: you write `deck.md`. Decks made with 1.0
 
 ## Related skills
 
-- `ai-prototype-kit`: describe screens in plain text, get a clickable prototype or a page to share
-- `artifact-comments`: pin comments to the exact spot on any HTML page
-- `animated-readme`: a README people get in ten seconds, with GIFs rendered from HTML
-- `gdoc-surgical`: edit a live Google Doc without wiping other people's edits
-- `voiceprint`: measure how you really write, hold every AI draft to it
-- `id-voice-gate`: catch AI Indonesian that reads like a translation
+- [ai-prototype-kit](https://github.com/BrianArfi/ai-prototype-kit): describe screens in plain text, get a clickable prototype or a page to share
+- [artifact-comments](https://github.com/BrianArfi/artifact-comments): pin comments to the exact spot on any HTML page
+- [animated-readme](https://github.com/BrianArfi/animated-readme): a README people get in ten seconds, with GIFs rendered from HTML
+- [gdoc-surgical](https://github.com/BrianArfi/gdoc-surgical): edit a live Google Doc without wiping other people's edits
+- [voiceprint](https://github.com/BrianArfi/voiceprint): measure how you really write, hold every AI draft to it
+- [id-voice-gate](https://github.com/BrianArfi/id-voice-gate): catch AI Indonesian that reads like a translation
 
 All seven: https://github.com/BrianArfi/skills
 
