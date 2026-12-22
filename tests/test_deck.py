@@ -351,6 +351,14 @@ def test_a_slip_names_the_line_and_the_fix(lines, message):
     assert message in str(caught.value)
 
 
+def test_an_error_brings_the_rules_of_its_scene():
+    with pytest.raises(deck.Problem) as caught:
+        deck.parse('# One\n@numbers\n- a\n# Two\n@peple\n- Dewi\n# Three\n@compare\n- z | 1\n')
+    said = str(caught.value)
+    assert said.count('### @') == 2 and '### @people' in said and '**Header' not in said
+    assert said.index('Did you mean "people"') < said.index('### @')
+
+
 @pytest.mark.parametrize('kind', list(CAT))
 def test_a_copied_example_builds_with_no_problem_in_both_themes(tmp_path, browser, kind):
     example = CAT[kind]['example']
