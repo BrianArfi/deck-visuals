@@ -122,6 +122,11 @@ def scene_rules(n, b):
         now = opts.get('now', '').strip().lower()
         if now and now not in cols and not (now.isdigit() and 1 <= int(now) <= last):
             out.append('%s: now: wants a column name or number' % here)
+    elif kind == 'system' and b['code']:
+        need(len(b['code']) == 1 and len(b['code'][0]['text'].split('\n')) <= 7, b['code'][0]['line'],
+             '@system takes one ``` block of at most 7 lines')
+    elif kind == 'hub' and len([x for x in opts.get('rows', '').split('|') if x.strip()]) > 4:
+        out.append('%s: rows: at most 4, split by |' % here)
     elif kind == 'table' and opts.get('columns'):
         cols = [c.strip() for c in opts['columns'].split('|')]
         if not 2 <= len(cols) <= 6:
@@ -233,7 +238,7 @@ def render(text, base):
             src = it['attrs'].get('image')
             if src:
                 media[src] = data_uri(src, base, it['line'])
-        slides.append(dict({k: b[k] for k in ('kind', 'title', 'opts', 'items', 'plus', 'notes', 'text', 'line')},
+        slides.append(dict({k: b[k] for k in ('kind', 'title', 'opts', 'items', 'plus', 'notes', 'text', 'code', 'line')},
                            images=images))
     data = {'meta': meta, 'slides': slides, 'media': media, 'icons': icons_used(doc),
             'logo': data_uri(meta['logo'], base, 1) if meta.get('logo') else ''}

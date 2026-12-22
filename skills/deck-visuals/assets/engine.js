@@ -744,7 +744,7 @@ SCENES.plan = function (d, el) {
     now = names.findIndex(x => same(x, d.opts.now));
     if (now < 0) now = parseInt(d.opts.now, 10) - 1;
   }
-  const box = h('div', 'plan');
+  const box = h('div', 'plan' + (d.items.length < 4 ? ' few' : ''));
   const axis = h('div', 'cols');
   names.forEach((x, i) => axis.append(txt('div', 'col' + (i === now ? ' current' : ''), x, 18, 'plcol')));
   box.append(h('div', 'prow axis', h('div', 'pname', given ? null : h('span', 'unitname', unit)), axis));
@@ -783,7 +783,8 @@ SCENES.table = function (d, el) {
   const grid = h('div', 'tbl c' + names.length);
   grid.style.gridTemplateColumns = `minmax(0,1.5fr) repeat(${names.length - 1},minmax(0,1fr))`;
   grid.style.gridTemplateRows = `64px repeat(${rows.length},minmax(min-content,1fr))`;
-  grid.style.height = Math.min(430, 64 + rows.length * 100) + 'px';
+  grid.style.height = Math.min(430, Math.max(340, 64 + rows.length * 100)) + 'px';
+  if (rows.length < 4) grid.classList.add('few');
   const cell = (r, c, text) => {
     let cls = (r < 0 ? 'th' : 'td') + (numeric[c] ? ' num' : '') + (c === 0 ? ' first' : '');
     if (c === pickCol) cls += ' pick col' + (r < 0 ? ' top' : r === rows.length - 1 ? ' end' : '');
@@ -795,6 +796,87 @@ SCENES.table = function (d, el) {
   rows.forEach((row, r) => names.forEach((x, c) => cell(r, c, row[c] || '')));
   el.append(grid);
 };
+
+SCENES.stack = function (d, el) {
+  const n = d.items.length, box = h('div', 'pile n' + n);
+  d.items.forEach((it, i) => {
+    const words = h('div', 'words', txt('div', 'label', it.text, 24, 'sklabel'));
+    if (it.detail) words.append(txt('div', 'detail', it.detail, 18, 'skdetail'));
+    const mark = iconOf(it) ? h('span', 'mk', icon(iconOf(it))) : h('span', 'mk', String(i + 1));
+    const block = h('div', 'block ' + tclass(tone(it, 'accent')), mark, words);
+    block.style.marginInlineStart = i * (n > 4 ? 44 : 72) + 'px';
+    block.style.width = `calc(100% - ${(n - 1) * (n > 4 ? 44 : 72)}px)`;
+    box.append(reveal(block, i));
+  });
+  el.append(box);
+};
+
+SCENES.hub = function (d, el) {
+  const card = (it, i, t) => {
+    const words = h('div', 'words', txt('div', 'label', it.text, 24, 'hblabel'));
+    if (it.detail) words.append(txt('div', 'detail', it.detail, 18, 'hbdetail'));
+    const c = h('div', 'port ' + tclass(tone(it, t)), iconOf(it) ? icon(iconOf(it)) : null, words);
+    return reveal(c, i);
+  };
+  const left = d.items.map((it, i) => card(it, i, 'accent'));
+  const right = d.plus.map((it, i) => card(it, d.items.length + 1 + i, 'good'));
+  const core = h('div', 'core', txt('div', 'label', d.opts.center, 24, 'hbcore'));
+  (d.opts.rows || '').split('|').map(x => x.trim()).filter(Boolean)
+    .forEach(x => core.append(txt('div', 'crow', x, 18, 'hbrow')));
+  const box = h('div', 'hub' + (d.items.length > 4 ? ' dense' : ''), h('div', 'side in-side', ...left), reveal(core, d.items.length), h('div', 'side', ...right));
+  el.append(box);
+  return () => {
+    const w = wires(box), c = rel(core, box);
+    const link = (port, i, out) => {
+      const p = rel(port, box), first = p.cx < c.cx;
+      const x0 = first ? p.r : p.x, x1 = first ? c.x : c.r;
+      const list = out ? right : left;
+      const y1 = c.cy + (list.length > 1 ? (i / (list.length - 1) - .5) * c.h * .6 : 0);
+      const [ax, ay, bx, by] = out ? [x1, y1, x0, p.cy] : [x0, p.cy, x1, y1];
+      const mid = (ax + bx) / 2, sign = Math.sign(bx - ax);
+      const cls = out ? 'w-good' : 'w-strong';
+      w.path(`M${ax} ${ay}C${mid} ${ay} ${mid} ${by} ${bx - sign * 9} ${by}`, cls);
+      w.head(bx - sign * 1, by, sign > 0 ? 0 : Math.PI, cls);
+    };
+    left.forEach((x, i) => link(x, i, false));
+    right.forEach((x, i) => link(x, i, true));
+  };
+};
+
+SCENES.system = function (d, el) {
+  const n = d.items.length, code = d.code[0];
+  const box = h('div', 'system n' + n + (code ? ' with-term' : ''));
+  const row = h('div', 'parts');
+  d.items.forEach((it, i) => {
+    const name = iconOf(it);
+    const part = h('div', 'part ' + tclass(tone(it, 'accent')), name ? icon(name) : null, txt('div', 'label', it.text, 24, 'sylabel'));
+    if (it.detail) part.append(txt('div', 'detail', it.detail, 18, 'sydetail'));
+    row.append(reveal(part, i));
+    if (i < n - 1) {
+      const link = h('div', 'link');
+      if (it.attrs.via) link.append(txt('div', 'via', it.attrs.via, 18, 'syvia'));
+      link.append(h('i'));
+      row.append(reveal(link, i + 1));
+    }
+  });
+  box.append(row);
+  if (code) box.append(reveal(codePanel(code, 'sycode'), n));
+  el.append(box);
+};
+
+/* a panel of code, one element per line, never read as marks or HTML */
+function codePanel(code, group, lit) {
+  const panel = h('div', 'term');
+  panel.dir = 'ltr';
+  if (code.lang) panel.append(h('div', 'lang', code.lang));
+  code.text.replace(/\t/g, '  ').split('\n').forEach((text, i) => {
+    const line = h('div', 'ln' + (lit ? lit.has(i + 1) ? ' lit' : ' dimmed' : ''), h('span', '', text || ' '));
+    line.firstChild.dataset.fit = 18;
+    line.firstChild.dataset.group = group;
+    panel.append(line);
+  });
+  return panel;
+}
 
 /* ---------------------------------------------------------------- building the slides */
 

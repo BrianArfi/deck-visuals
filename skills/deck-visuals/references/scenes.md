@@ -188,3 +188,39 @@ pick: Site 4
 - Site 7 | 80 | 9 | 24
 - Site 9 | 76 | 7 | 22
 ```
+
+### @stack
+a load that grows step by step, order only, not to scale. `-` 3 to 6 block | detail, the first one is at the bottom. `icon=` a name from the icon list, shown in place of the number.
+
+```
+- Run the shift | 8 hours on the floor
+- Write the handover | from memory, at the end
+- Chase open issues | by phone, after hours
+- Cover a missing lead | twice a week | tone=bad
+```
+
+### @hub
+many sources feed one thing that feeds a few outputs. `-` 1 to 6 source | detail. `+` 1 to 4 output | detail. `center:` the name of the thing in the middle (required). `rows:` up to 4 things it does, split by |. `icon=` a name from the icon list.
+
+```
+center: Relay
+rows: Sorts by dock | Finds the owner | Keeps history
+- Voice notes | from each lead | icon=mic
+- Scanner alerts | from the dock
+- Shift roster | from HR | icon=users
++ Handover list | at shift change | icon=list-checks
++ Weekly report | for the site manager
+```
+
+### @system
+parts joined by arrows, with an optional terminal panel (a ``` block, at most 7 lines). `-` 2 to 5 part | detail. `icon=` a name from the icon list. `via=` a short word on the arrow to the next part.
+
+```
+- Phone | records 60 s | icon=mic via=audio
+- Relay server | makes the list | icon=list-checks via=list
+- Lead tablet | confirms it | icon=check
+```terminal
+relay send --site 4 --shift night
+7 issues, 6 with an owner
+```
+```

@@ -81,6 +81,16 @@
   "table": {"use": "several values for several rows, when the exact numbers matter", "items": [2, 7, "row name | cell | cell"],
     "opts": {"columns": "2 to 6 column names split by |, the first one names the rows", "pick": "a column name or a row name to mark"},
     "need": ["columns"], "attrs": {},
-    "example": "columns: Site | Handovers | Missed | Minutes\npick: Site 4\n- Site 4 | 84 | 1 | 6\n- Site 7 | 80 | 9 | 24\n- Site 9 | 76 | 7 | 22"}
+    "example": "columns: Site | Handovers | Missed | Minutes\npick: Site 4\n- Site 4 | 84 | 1 | 6\n- Site 7 | 80 | 9 | 24\n- Site 9 | 76 | 7 | 22"},
+  "stack": {"use": "a load that grows step by step, order only, not to scale", "items": [3, 6, "block | detail, the first one is at the bottom"],
+    "opts": {}, "attrs": {"icon": "a name from the icon list, shown in place of the number"},
+    "example": "- Run the shift | 8 hours on the floor\n- Write the handover | from memory, at the end\n- Chase open issues | by phone, after hours\n- Cover a missing lead | twice a week | tone=bad"},
+  "hub": {"use": "many sources feed one thing that feeds a few outputs", "items": [1, 6, "source | detail"], "plus": [1, 4, "output | detail"],
+    "opts": {"center": "the name of the thing in the middle", "rows": "up to 4 things it does, split by |"},
+    "need": ["center"], "attrs": {"icon": "a name from the icon list"},
+    "example": "center: Relay\nrows: Sorts by dock | Finds the owner | Keeps history\n- Voice notes | from each lead | icon=mic\n- Scanner alerts | from the dock\n- Shift roster | from HR | icon=users\n+ Handover list | at shift change | icon=list-checks\n+ Weekly report | for the site manager"},
+  "system": {"use": "parts joined by arrows, with an optional terminal panel (a ``` block, at most 7 lines)", "items": [2, 5, "part | detail"],
+    "opts": {}, "attrs": {"icon": "a name from the icon list", "via": "a short word on the arrow to the next part"},
+    "example": "- Phone | records 60 s | icon=mic via=audio\n- Relay server | makes the list | icon=list-checks via=list\n- Lead tablet | confirms it | icon=check\n```terminal\nrelay send --site 4 --shift night\n7 issues, 6 with an owner\n```"}
 }
 }

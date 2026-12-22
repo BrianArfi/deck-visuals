@@ -31,7 +31,10 @@ def slide(kind, most):
     n = spec['items'][i]
     plus = spec.get('plus', [0, 0])[i]
     out = ['# This title says what the %s slide shows' % kind, '@' + kind]
-    if kind == 'compare':
+    if kind == 'hub':
+        out += ['center: Name', 'rows: One | Two | Three | Four'] if most else ['center: Name']
+        out += ['- Name%d | detail' % r for r in range(n)] + ['+ Item%d' % r for r in range(plus)]
+    elif kind == 'compare':
         out.append('columns: ' + ' | '.join(['One', 'Two', 'Three', 'Four'][:4 if most else 2]))
         out += ['- Row %d%s' % (r, ' | yes' * (4 if most else 2)) for r in range(n)]
     elif kind == 'screen':
