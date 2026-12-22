@@ -21,6 +21,8 @@
 ### Fixed
 - In the overview, text in drawings could be drawn outside its box.
 - A long word could leave its box, because text was placed by hand. The browser now measures it.
+- The `window` and `phone` drawings grew over their cards in the overview, on the contact sheet and in exports (only in pre-release 2.0).
+- In the `soft` style the corner circle could show through the picture of the `image` scene (only in pre-release 2.0).
 - The agent had to look at screenshots of every slide. It now looks at one contact sheet.
 
 ## [1.0.0] - 2026-12-15

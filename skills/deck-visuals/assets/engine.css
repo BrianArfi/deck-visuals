@@ -82,7 +82,7 @@ code{font-family:var(--mono);font-size:.92em;background:var(--mute-tint);border-
 .art svg .fillsurf{fill:var(--surface)}
 .art svg .stroke{fill:none;stroke:var(--tone);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .art svg .soft{fill:none;stroke:var(--line);stroke-width:6;stroke-linecap:round}
-.art svg .frame{fill:var(--surface);stroke:var(--tone);stroke-width:3}
+.art svg .edge{fill:var(--surface);stroke:var(--tone);stroke-width:3}
 .art svg .solid{fill:var(--tone)}
 .art svg .dim{fill:color-mix(in srgb,var(--mute) 30%,var(--surface))}
 .bubble{position:relative;background:var(--surface);border:3px solid var(--tone);border-radius:22px;padding:18px 22px;color:var(--ink);
@@ -820,6 +820,7 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 [data-style=soft] :where(.slide){background-image:
   radial-gradient(circle 340px at 1270px -30px,color-mix(in srgb,var(--accent) 17%,transparent) 98%,transparent),
   radial-gradient(circle 190px at -20px 735px,color-mix(in srgb,var(--good) 14%,transparent) 98%,transparent)}
+[data-style=soft] .slide.k-image{background-image:none}       /* the picture owns the whole slide */
 [data-style=soft] :where(.tag){display:table;background:var(--accent-tint);border-radius:999px;padding:2px 16px;letter-spacing:.05em}
 [data-style=soft] .tag:where(.t-bad,.t-good,.t-planned,.t-mute){background:var(--tint)}
 /* every item is its own rounded pill or card, lifted a little, with no rules between */

@@ -226,3 +226,12 @@ def test_presenter(built):
         press(main, 'ArrowRight')
         assert main.eval('DECK.cur') == 2 and main.eval('document.body.classList.contains("show")')
         assert not main.eval('!!document.querySelector(".dvp, .dv-toast")') and not main.logs
+
+        # the window's own words follow lang:
+        page, _ = deck.render(TEXT.replace('---\n', '---\nlang: id\n', 1), built.parent)
+        other = built.with_name('id.html')
+        other.write_text(page, encoding='utf-8')
+        main.goto(other.resolve().as_uri() + '?presenter&still')
+        wait(main, '!!document.querySelector(".dvp-notes")')
+        assert main.eval('document.querySelector(".dvp button").textContent') == 'Ulang waktu'
+        assert main.eval('document.querySelector(".dvp-where").textContent') == 'Slide 1 dari 3'

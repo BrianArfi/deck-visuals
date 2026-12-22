@@ -115,7 +115,7 @@ const ART = {
   clock(v) {
     const n = parseFloat(v) || 0, part = Math.min(.999, /h/i.test(v) ? n / 12 : /sec|\ds\b/i.test(v) ? n / 60 : n / 60);
     const a = part * 2 * Math.PI, x = 80 + 62 * Math.sin(a), y = 80 - 62 * Math.cos(a);
-    const face = svgBox(160, 160, s('circle', {cx: 80, cy: 80, r: 76, class: 'frame'}),
+    const face = svgBox(160, 160, s('circle', {cx: 80, cy: 80, r: 76, class: 'edge'}),
       s('path', {d: `M80 80V18A62 62 0 ${part > .5 ? 1 : 0} 1 ${x} ${y}Z`, class: 'solid', opacity: '.22'}),
       s('path', {d: `M80 80V26M80 80L${80 + 46 * Math.sin(a)} ${80 - 46 * Math.cos(a)}`, class: 'stroke', style: 'stroke-width:5'}),
       s('circle', {cx: 80, cy: 80, r: 5.5, class: 'solid'}));
@@ -159,20 +159,20 @@ const ART = {
     return [txt('div', 'big', v, 36, 'artbig'), t];
   },
   doc() {
-    const g = svgBox(130, 170, s('path', {d: 'M10 2h76l42 42v114a10 10 0 0 1-10 10H12a10 10 0 0 1-10-10V12A10 10 0 0 1 12 2Z', class: 'frame'}),
+    const g = svgBox(130, 170, s('path', {d: 'M10 2h76l42 42v114a10 10 0 0 1-10 10H12a10 10 0 0 1-10-10V12A10 10 0 0 1 12 2Z', class: 'edge'}),
       s('path', {d: 'M86 2v32a10 10 0 0 0 10 10h32', class: 'stroke'}));
     [62, 84, 106, 128].forEach((y, i) => g.append(s('path', {d: `M24 ${y}h${i % 2 ? 58 : 82}`, class: 'soft'})));
     return g;
   },
   phone() {
-    const g = svgBox(100, 184, s('rect', {x: 2, y: 2, width: 96, height: 180, rx: 18, class: 'frame'}),
+    const g = svgBox(100, 184, s('rect', {x: 2, y: 2, width: 96, height: 180, rx: 18, class: 'edge'}),
       s('path', {d: 'M38 14h24', class: 'stroke'}));
     [46, 80, 114].forEach(y => g.append(s('circle', {cx: 22, cy: y, r: 7, class: 'solid'}), s('path', {d: `M38 ${y - 4}h42`, class: 'soft'}), s('path', {d: `M38 ${y + 10}h26`, class: 'soft'})));
     g.append(s('rect', {x: 16, y: 142, width: 68, height: 22, rx: 11, class: 'solid'}));
     return g;
   },
   window() {
-    const g = svgBox(230, 160, s('rect', {x: 2, y: 2, width: 226, height: 156, rx: 14, class: 'frame'}), s('path', {d: 'M2 34h226', class: 'stroke'}));
+    const g = svgBox(230, 160, s('rect', {x: 2, y: 2, width: 226, height: 156, rx: 14, class: 'edge'}), s('path', {d: 'M2 34h226', class: 'stroke'}));
     [18, 32, 46].forEach(x => g.append(s('circle', {cx: x, cy: 18, r: 4.5, class: 'solid'})));
     g.append(s('rect', {x: 18, y: 50, width: 56, height: 90, rx: 6, class: 'dim'}),
       s('path', {d: 'M92 60h112M92 84h88', class: 'soft'}), s('rect', {x: 92, y: 110, width: 74, height: 28, rx: 8, class: 'solid'}));
@@ -1681,6 +1681,16 @@ const make = (cls, parent, text) => {
   if (text) e.textContent = text;
   parent.append(e); return e;
 };
+/* The window's own words, after `lang:`. Other languages get English. */
+const PW = /^id\b/i.test(D.data.meta.lang || '') ? {
+  blocked: 'Browser memblokir jendela presenter. Izinkan pop-up untuk halaman ini, lalu tekan P lagi.',
+  title: 'Presenter: ', reset: 'Ulang waktu', where: 'Slide {n} dari {t}', next: 'Berikutnya', last: 'Ini slide terakhir',
+  nonotes: 'Slide ini tidak punya catatan.'
+} : {
+  blocked: 'The browser blocked the presenter window. Allow pop-ups for this page and press P again.',
+  title: 'Presenter: ', reset: 'Reset timer', where: 'Slide {n} of {t}', next: 'Next', last: 'This is the last slide',
+  nonotes: 'No notes on this slide.'
+};
 const onMessage = f => addEventListener('message', e => { if (e.data && e.data.dv === 1 && e.data.id === id) f(e.data, e.source); });
 let remote = false;                                   // true while we follow the other window
 const follow = n => { if (n !== D.cur) { remote = true; D.go(n); remote = false; } };
@@ -1693,7 +1703,7 @@ function audience() {
     if (other && !other.closed) return other.focus();
     const win = window.open(url, 'dv-presenter-' + location.pathname, 'width=1100,height=700');
     if (win) { other = win; return; }
-    if (!toast) { toast = make('dv-toast', body, 'The browser blocked the presenter window. Allow pop-ups for this page and press P again.'); toast.setAttribute('role', 'alert'); }
+    if (!toast) { toast = make('dv-toast', body, PW.blocked); toast.setAttribute('role', 'alert'); }
     clearTimeout(timer);
     timer = setTimeout(() => { toast.remove(); toast = null; }, 3000);
   }
@@ -1727,12 +1737,12 @@ function presenter() {
   ['show', 'grid', 'scroll', 'print', 'noting', 'black'].forEach(c => body.classList.remove(c));
   body.classList.add('presenter', 'still');
   document.getElementById('deck').style.transform = '';          // left over from the show
-  document.title = 'Presenter: ' + document.title;
+  document.title = PW.title + document.title;
   const panel = make('dvp', body), nowBox = make('dvp-now', panel), side = make('dvp-side', panel);
   const row = make('dvp-row', side), elapsed = make('dvp-elapsed', row), clock = make('dvp-clock', row);
   const where = make('dvp-where', side), nextBox = make('dvp-next', side), label = make('dvp-label', side);
   const reset = document.createElement('button');
-  reset.textContent = 'Reset timer'; side.append(reset);
+  reset.textContent = PW.reset; side.append(reset);
   const notes = make('dvp-notes', panel);
   reset.onclick = () => { keep(0); tick(); reset.blur(); };
 
@@ -1744,9 +1754,9 @@ function presenter() {
   function draw() {
     const next = D.cells[D.cur + 1];
     D.cells.forEach(c => c.classList.toggle('dv-next', c === next));
-    where.textContent = `Slide ${D.cur + 1} of ${total}`;
-    label.textContent = next ? 'Next' : 'This is the last slide';
-    notes.textContent = slides[D.cur].notes || 'No notes on this slide.';
+    where.textContent = PW.where.replace('{n}', D.cur + 1).replace('{t}', total);
+    label.textContent = next ? PW.next : PW.last;
+    notes.textContent = slides[D.cur].notes || PW.nonotes;
     notes.scrollTop = 0;
     tick();
     place(D.cells[D.cur], nowBox);                    // after the texts, which move the boxes

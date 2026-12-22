@@ -353,3 +353,11 @@ def test_a_copied_example_builds_with_no_problem_in_both_themes(tmp_path, browse
         tab.eval('document.documentElement.dataset.theme="%s"' % theme)
         assert tab.eval('DECK.check()') == []
         assert tab.eval('DECK.check({contrast:true})') == []
+
+
+def test_a_drawn_window_keeps_its_size_in_the_overview(tmp_path, browser):
+    tab = opened(tmp_path, browser, '# Three things side by side here\n@pictures\n- A | x | art=window\n- B | y | art=doc\n')
+    width = 'DECK.slides[0].querySelector(".art svg rect").getBoundingClientRect().width / DECK.slides[0].getBoundingClientRect().width'
+    full = tab.eval(width)
+    tab.eval('DECK.mode("grid")')
+    assert abs(tab.eval(width) - full) < .01
