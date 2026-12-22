@@ -104,6 +104,18 @@
     "example": "mark: Relay\n- Site manager | reads the weekly report\n- Relay | keeps issues and owners\n- Scanners and phones | send what happens"},
   "tree": {"use": "who or what belongs under what: indent items by two spaces, up to 3 levels and 12 nodes", "items": [1, 12, "node | detail"],
     "opts": {}, "attrs": {},
-    "example": "- Site 4 | 12 leads\n  - Inbound | docks 1 to 3\n    - Unloading\n    - Checking\n  - Outbound | docks 4 to 6\n    - Picking\n    - Loading"}
+    "example": "- Site 4 | 12 leads\n  - Inbound | docks 1 to 3\n    - Unloading\n    - Checking\n  - Outbound | docks 4 to 6\n    - Picking\n    - Loading"},
+  "quote": {"use": "one sentence somebody said, the # title is the quote", "items": [0, 0, ""],
+    "opts": {"by": "who said it", "role": "their job"}, "attrs": {}, "need": ["by"],
+    "example": "by: Dewi Lestari\nrole: shift lead, Site 4"},
+  "agenda": {"use": "the parts of the talk, and where we are now", "items": [2, 7, "part | detail"],
+    "opts": {"now": "the name of the current part, earlier ones get a tick"}, "attrs": {},
+    "example": "now: The pilot\n- The problem | 5 min\n- How Relay works | 10 min\n- The pilot | 8 min\n- Decision | 5 min"},
+  "image": {"use": "one picture over the whole slide with the title on it", "items": [0, 0, ""],
+    "opts": {}, "attrs": {}, "need": ["image"],
+    "example": "![A shift lead at dock 3](dock.jpg)\nDock 3 at shift change"},
+  "split": {"use": "a few words on one side, a picture or drawing on the other", "items": [0, 4, "point | detail"],
+    "opts": {"art": "see art values, when there is no image"}, "attrs": {"icon": "a name from the icon list"},
+    "example": "art: clock:25 min\n- One lead reads for 25 minutes | every shift\n- Two docks wait | until the reading ends\n- Nobody owns the list"}
 }
 }

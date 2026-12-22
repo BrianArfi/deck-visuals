@@ -270,3 +270,40 @@ who or what belongs under what: indent items by two spaces, up to 3 levels and 1
     - Picking
     - Loading
 ```
+
+### @quote
+one sentence somebody said, the # title is the quote. `by:` who said it (required). `role:` their job.
+
+```
+by: Dewi Lestari
+role: shift lead, Site 4
+```
+
+### @agenda
+the parts of the talk, and where we are now. `-` 2 to 7 part | detail. `now:` the name of the current part, earlier ones get a tick.
+
+```
+now: The pilot
+- The problem | 5 min
+- How Relay works | 10 min
+- The pilot | 8 min
+- Decision | 5 min
+```
+
+### @image
+one picture over the whole slide with the title on it. `![alt](file)`.
+
+```
+![A shift lead at dock 3](dock.jpg)
+Dock 3 at shift change
+```
+
+### @split
+a few words on one side, a picture or drawing on the other. `-` 0 to 4 point | detail. `art:` see art values, when there is no image. `icon=` a name from the icon list.
+
+```
+art: clock:25 min
+- One lead reads for 25 minutes | every shift
+- Two docks wait | until the reading ends
+- Nobody owns the list
+```

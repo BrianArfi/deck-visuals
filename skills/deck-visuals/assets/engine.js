@@ -976,6 +976,61 @@ SCENES.tree = function (d, el) {
   };
 };
 
+function picture(im) {
+  const media = h(im.video ? 'video' : 'img');
+  media.src = DATA.media[im.src] || im.src;
+  if (im.video) { media.controls = true; media.muted = true; media.loop = true; media.playsInline = true; media.setAttribute('aria-label', im.alt); }
+  else media.alt = im.alt;
+  return media;
+}
+
+SCENES.quote = function (d, el) {
+  const who = h('div', 'by');
+  if (d.opts.by) who.append(txt('div', 'name', d.opts.by, 24));
+  if (d.opts.role) who.append(txt('div', 'role', d.opts.role, 18));
+  const len = plain(d.title).length;
+  const lead = h('figure', 'said' + (len < 70 ? ' short' : ''), h('span', 'qmark'), txt('blockquote', '', d.title, 34), who);
+  if (d.opts.tag) lead.prepend(txt('div', 'tag', d.opts.tag));
+  el.append(lead);
+  if (d.images[0]) el.append(reveal(h('div', 'face', picture(d.images[0])), 1));
+};
+SCENES.quote.bare = true;
+
+SCENES.agenda = function (d, el) {
+  const now = named(d.items, d.opts.now);
+  const list = h('div', 'agenda n' + d.items.length);
+  d.items.forEach((it, i) => {
+    const state = now < 0 ? '' : i < now ? ' done' : i === now ? ' now' : '';
+    const row = h('div', 'part-row' + state, h('span', 'no', state === ' done' ? icon('check') : String(i + 1)),
+      txt('div', 'label', it.text, 24, 'aglabel'));
+    if (it.detail) row.append(txt('div', 'detail', it.detail, 18, 'agdetail'));
+    list.append(reveal(row, i));
+  });
+  el.append(list);
+};
+
+SCENES.image = function (d, el) {
+  const card = h('div', 'caption', txt('h2', '', d.title, 34));
+  if (d.opts.tag) card.prepend(txt('div', 'tag', d.opts.tag));
+  if (d.text.length) card.append(txt('p', 'sub', d.text.join(' '), 20));
+  el.append(h('div', 'bleed', picture(d.images[0])), reveal(card, 1));
+};
+SCENES.image.bare = true;
+
+SCENES.split = function (d, el) {
+  const words = h('div', 'words');
+  if (d.text.length) words.append(txt('p', 'lede', d.text.join(' '), 22));
+  d.items.forEach((it, i) => {
+    const row = h('div', 'li ' + tclass(tone(it, 'accent')), iconOf(it) ? icon(iconOf(it)) : h('i'));
+    const t = h('div', 't', txt('div', 'label', it.text, 24, 'splabel'));
+    if (it.detail) t.append(txt('div', 'detail', it.detail, 18, 'spdetail'));
+    row.append(t);
+    words.append(reveal(row, i));
+  });
+  const shown = d.images[0] ? h('div', 'shown media', picture(d.images[0])) : h('div', 'shown drawn ' + tclass(d.opts.tone), art(d.opts.art, d.opts.tone));
+  el.append(h('div', 'split', words, reveal(shown, 1)));
+};
+
 /* ---------------------------------------------------------------- building the slides */
 
 const deck = document.getElementById('deck');

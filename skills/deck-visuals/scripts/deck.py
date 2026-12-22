@@ -127,6 +127,10 @@ def scene_rules(n, b):
              '@system takes one ``` block of at most 7 lines')
     elif kind == 'hub' and len([x for x in opts.get('rows', '').split('|') if x.strip()]) > 4:
         out.append('%s: rows: at most 4, split by |' % here)
+    elif kind == 'split':
+        need(b['images'] or opts.get('art'), b['line'], '@split needs a picture line ![what it shows](file.png) or "art: ..."')
+    elif kind == 'agenda' and opts.get('now') and not named(items, opts['now']):
+        out.append('%s: now: "%s" is not one of the parts' % (here, opts['now']))
     elif kind == 'matrix':
         for it in items:
             for k in ('x', 'y'):

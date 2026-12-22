@@ -31,7 +31,14 @@ def slide(kind, most):
     n = spec['items'][i]
     plus = spec.get('plus', [0, 0])[i]
     out = ['# This title says what the %s slide shows' % kind, '@' + kind]
-    if kind == 'matrix':
+    if kind == 'quote':
+        out += ['by: Name'] + (['role: Job', '![a face](%s)' % PNG] if most else [])
+    elif kind == 'image':
+        out.append('![a picture](%s)' % PNG)
+    elif kind == 'split':
+        out += ['art: clock:25 min'] if not most else ['![a picture](%s)' % PNG]
+        out += ['- Point %d' % r for r in range(n)]
+    elif kind == 'matrix':
         out += ['across: Low | High', 'up: Rare | Often']
         out += ['- Name%d | x=%d y=%d' % (r, 10 + r * 11, 90 - r * 11) for r in range(n)]
     elif kind == 'funnel':
