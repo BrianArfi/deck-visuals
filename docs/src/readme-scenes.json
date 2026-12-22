@@ -1,0 +1,34 @@
+{
+ "scenes": [
+  {
+   "name": "hero",
+   "html": "hero.html",
+   "w": 1600,
+   "h": 800,
+   "seconds": 9,
+   "gif": "../hero.gif",
+   "alt": "On the left, a short text file: a title, a scene name such as @loop or @flow, and a few lines of items. On the right, the real slide each block becomes: a loop of steps with a big number, a chain of three steps with a return arrow, and a comparison table with one column picked."
+  },
+  {
+   "name": "tour",
+   "html": "tour.html",
+   "w": 1280,
+   "h": 800,
+   "seconds": 14.4,
+   "gif": "../tour.gif",
+   "alt": "Eight real slides from the example decks, one after the other: a product screen with a marked spot, big numbers, a line chart in the blueprint style, a timeline in the terminal style, pictures in the soft style in Indonesian, a before and after, one sentence in the bold style, and the slide that asks for approval in the dark theme."
+  },
+  {
+   "name": "social",
+   "template": "social",
+   "still": "../social.png",
+   "alt": "deck-visuals: write a short text file, get slides that show the idea.",
+   "data": {
+    "title": "deck-visuals",
+    "line": "Slides that show the idea, not a wall of text.",
+    "repo": "github.com/BrianArfi/deck-visuals",
+    "image": "slides/loop.png"
+   }
+  }
+ ]
+}

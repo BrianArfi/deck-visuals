@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero: a short text file and the slides it becomes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 800px; overflow: hidden; }
+  body { background: #F1F3EE; color: #072B27; font-family: "Inter", "Segoe UI", sans-serif; position: relative; }
+  h2 { position: absolute; top: 30px; font: 800 38px "Archivo", Arial, sans-serif; }
+  .file { position: absolute; left: 36px; top: 96px; width: 690px; height: 684px; background: #072B27; color: #E8F0EC;
+          border-radius: 16px; padding: 12px 16px; font: 21px/1.35 "JetBrains Mono", Consolas, monospace; }
+  pre { font: inherit; white-space: pre; padding: 6px 12px; margin-bottom: 8px; border-radius: 10px; border: 3px solid transparent;
+        opacity: .45; animation: 3s linear lit; }
+  pre b { color: #C8F751; }
+  @keyframes lit { 0%, 100% { opacity: 1; border-color: #C8F751; background: #0D453E; } }
+  .slide { position: absolute; left: 750px; top: 208px; width: 816px; height: 459px; border: 3px solid #072B27;
+           border-radius: 10px; box-shadow: 8px 8px 0 #0D453E; animation: on .35s ease-out both; }
+  @keyframes on { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<h2 style="left:36px">You get a short text file</h2>
+<h2 style="left:750px">and real slides</h2>
+<div class="file">
+<pre style="animation-delay:0s"># The same handover risk returns
+  42 times a day
+<b>@loop</b>
+- Shift ends | | icon=clock
+- Issue missed | | tone=bad
+number: 61</pre>
+<pre style="animation-delay:3s"># Relay turns talk into owned actions
+<b>@flow</b>
+- Talk | 90 seconds | icon=mic
+- List | owner and deadline
+back: next shift</pre>
+<pre style="animation-delay:6s"># At Site 4 missed issues fell
+  from 7 to 1 a week
+<b>@compare</b>
+columns: Before | With Relay
+pick: With Relay
+- Time to read | 25 min | 6 min</pre>
+</div>
+<img class="slide" src="slides/loop.png" alt="">
+<img class="slide" src="slides/flow.png" alt="" style="animation-delay:3s">
+<img class="slide" src="slides/compare.png" alt="" style="animation-delay:6s">
+</body>
+</html>
