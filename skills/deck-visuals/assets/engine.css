@@ -14,9 +14,10 @@
   --bg:#13151a; --surface:#1c1f27; --ink:#eef0f4; --mute:#a9aebc; --line:#333845;
   --accent:#86a9ff; --bad:#f4918c; --good:#56cfa6; --plan:#eeb05c; --on-accent:#0d1220;
 }
-/* a custom accent is lightened in the dark theme so that it stays readable */
-:root[data-accent]{--accent:var(--user-accent)}
-:root[data-accent][data-theme=dark]{--accent:color-mix(in srgb,var(--user-accent) 55%,#ffffff)}
+/* a custom accent is lightened in the dark theme so that it stays readable.
+   The repeated :root makes it win over the colours of every style. */
+:root:root:root[data-accent]{--accent:var(--user-accent)}
+:root:root:root[data-accent][data-theme=dark]{--accent:color-mix(in srgb,var(--user-accent) var(--lift,55%),#ffffff)}
 
 :root,.slide{--accent-tint:color-mix(in srgb,var(--accent) 10%,var(--bg));
   --bad-tint:color-mix(in srgb,var(--bad) 9%,var(--bg));
@@ -656,3 +657,52 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
   .slide{position:relative!important;transform:none!important}
   #bar,#notes,.note{display:none!important}
 }
+
+/* ================ styles ================
+   "[data-style=x] :where(.a)" is as weak as ".a": it replaces the base look of a box,
+   but never a state rule with two classes (planned, picked, current). */
+
+/* ---- ink: a printed quarterly review */
+:root[data-style=ink]{
+  --bg:#f5f0e4; --surface:#fbf8f0; --ink:#231f1a; --mute:#62594c; --line:#c9bda6;
+  --accent:#24507a; --bad:#962d22; --good:#2b653b; --plan:#80510a; --on-accent:#fbf8f0;
+  --font:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","P052","Noto Serif","DejaVu Serif",Georgia,serif;
+  --title-weight:400; --title-space:-.008em; --radius:0px;
+}
+:root[data-style=ink][data-theme=dark]{
+  --bg:#1a1713; --surface:#231f19; --ink:#eee7d9; --mute:#b5aa95; --line:#4c4437;
+  --accent:#97bcde; --bad:#e99489; --good:#93c99b; --plan:#e2ae62; --on-accent:#17130e;
+}
+[data-style=ink] :where(.head){border-bottom:3px double var(--line);min-height:100px}
+[data-style=ink] :where(.foot){border-top:1px solid var(--line);height:48px;margin-bottom:8px;font-style:italic}
+[data-style=ink] :where(.tag){font-variant-caps:all-small-caps;text-transform:none;font-size:23px;font-weight:700;letter-spacing:.1em;margin-bottom:6px}
+[data-style=ink] :where(.sidehead,.unitname,.term .lang){font-variant-caps:all-small-caps;text-transform:none;font-size:23px}
+[data-style=ink] :where(.bignum,.art .big){font-weight:400}
+[data-style=ink] .fig :where(.now,.was){font-weight:400}
+[data-style=ink] .fact :where(.value){font-weight:400}
+[data-style=ink] .part :where(.val){font-weight:400}
+/* boxes become ruled columns: a rule above, a hairline below, no fill */
+[data-style=ink] :where(.panel,.shot,.numcell,.term){background:transparent;border-top:2px solid var(--tone,var(--ink));border-bottom:1px solid var(--line)}
+[data-style=ink] :where(.node,.port,.leaf,.chip){background:var(--bg);border-width:1px;border-radius:0}
+[data-style=ink] :where(.node,.port,.leaf){border-top-width:3px}
+[data-style=ink] :where(.node:not(.toned),.port){border-color:var(--ink)}
+[data-style=ink] :where(.block,.layer){background:transparent;border-width:0;border-top:1px solid var(--tone,var(--ink));border-inline-start:8px solid var(--tone,var(--line))}
+[data-style=ink] .system :where(.part){border-width:1px;border-top-width:3px;background:var(--bg)}
+[data-style=ink] :where(.part-row){border-width:0 0 1px}
+[data-style=ink] :where(.side-b){border-width:1px 0 0;border-top-color:var(--ink);padding-inline:8px}
+[data-style=ink] :where(.side-a){background:transparent;border-top:4px double var(--good);padding-inline:8px}
+[data-style=ink] :where(.disc){background:transparent;border:1px solid var(--tone,var(--ink));font-weight:400}
+[data-style=ink] .art :where(.disc),[data-style=ink] .k-title .stage-art>.art :where(.disc){background:transparent;border:1px solid var(--tone)}
+[data-style=ink] .k-title :where(.stage-art){background:transparent;border:1px solid var(--line);box-shadow:inset 0 0 0 14px var(--bg),inset 0 0 0 15px var(--line)}
+[data-style=ink] .k-title :where(.by){border-top:3px double var(--ink);font-style:italic;font-weight:400}
+[data-style=ink] .cmp>:where(.colname){border-bottom:1px solid var(--ink);font-weight:400}
+[data-style=ink] .cmp>:where(.colname.pick){border-radius:0;border-top:5px double var(--good)}
+[data-style=ink] :where(.bubble,.caption,.track,.track i,.face,.shown){border-radius:0}
+[data-style=ink] :where(.bubble){border-width:1px}
+[data-style=ink] :where(.notyet){border-radius:0}
+[data-style=ink] .device:where(.browser){border-radius:0;box-shadow:0 0 0 1px var(--ink),8px 8px 0 -1px var(--line)}
+[data-style=ink] .browser :where(.media){border-radius:0}
+[data-style=ink] :where(.ask){background:transparent;color:var(--accent);border-block:4px double var(--accent);font-style:italic}
+[data-style=ink] :where(.hubnode){border-radius:0}
+[data-style=ink] .wires path{stroke-width:1.25}
+[data-style=ink] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark,code){border-radius:0}
