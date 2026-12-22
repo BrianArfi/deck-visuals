@@ -334,12 +334,11 @@ def test_twelve_flat_tree_nodes_stand_in_two_large_columns(tmp_path, browser):
 
 
 @pytest.mark.parametrize('lines,message', [
-    ('@system\n- App\n- Server | via=sends data', 'line 4: "via=sends data" is read as plain text: a value with a space needs quotes. Write: - Server | via="sends data"'),
-    ('@system\n- App\n- Server | icon=mic via=sends data', 'Write: - Server | icon=mic via="sends data"'),
-    ('@system\n- App\n- Server | vai=sends data', 'Write: - Server | via="sends data"'),
-    ('@system\n- App\n- Server | via="sends data', 'Write: - Server | via="sends data"'),
-    ('@tree\n- Site\n  - Dock\n    - Bay | tone=very bad', 'line 5: "tone=very bad"'),
-    ('@compare before=Old way\n- A\n- B', 'line 2: after @compare only key=value pairs, a value with a space in quotes. Write: @compare before="Old way"'),
+    ('@system\n- App\n- Server | vai=sends data', 'there is no "vai=". Write: - Server | via="sends data"'),
+    ('@system\n- App\n- Server | via="sends data', 'the quote is never closed. Write: - Server | via="sends data"'),
+    ('@plan\n- Build | 1-3 | tone=very bad\n- Ship | 4', 'a value with a space needs quotes. Write: - Build | 1-3 | tone="very bad"'),
+    ('@tree\n- Site\n  - Dock\n    - Bay | tone=very bad', '(line 5): tone="very bad" is not known'),
+    ('@compare Old way\n- A\n- B', 'line 2: after @compare only key=value pairs. Write: @compare key=value'),
     ('@system\n- App\n- Server | vai=x', 'Did you mean "via"?'),
     ('@numbers\n- Wait | valu="3"', 'Did you mean "value"?'),
     ('@plan\nunti: day\n- A | 1\n- B | 2', 'Did you mean "unit"?'),
@@ -349,6 +348,17 @@ def test_a_slip_names_the_line_and_the_fix(lines, message):
     with pytest.raises(deck.Problem) as caught:
         deck.parse('# This title says what the slide shows\n' + lines + '\n')
     assert message in str(caught.value)
+
+
+@pytest.mark.parametrize('line, detail, attrs', [
+    ('Server | via=sends data', '', {'via': 'sends data'}),
+    ('Server | icon=mic via=sends data', '', {'icon': 'mic', 'via': 'sends data'}),
+    ('Server | icon=mic | holds the list', 'holds the list', {'icon': 'mic'}),
+    ('Server | icon=mic, tone=muted', '', {'icon': 'mic', 'tone': 'mute'}),
+])
+def test_an_attribute_needs_no_quotes_and_no_fixed_place(line, detail, attrs):
+    it = deck.parse('# This title says what the slide shows\n@system\n- App\n- %s\n' % line)['blocks'][0]['items'][1]
+    assert (it['text'], it['detail'], it['attrs']) == ('Server', detail, attrs)
 
 
 def test_an_error_brings_the_rules_of_its_scene():
