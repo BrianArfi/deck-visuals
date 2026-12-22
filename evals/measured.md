@@ -17,7 +17,7 @@ You need [Claude Code](https://claude.com/claude-code), signed in. A run costs a
 ```bash
 git clone https://github.com/BrianArfi/deck-visuals && cd deck-visuals
 repo=$PWD; run=$(mktemp -d); mkdir -p "$run/.claude/skills"
-cp -r skills/deck-visuals "$run/.claude/skills/" && cp evals/brief.md "$run/" && cd "$run"
+cp -r skills/deck-visuals "$run/.claude/skills/" && cp evals/brief.md "$run/" && cd "$run" &&
 claude -p "$(cat "$repo/evals/prompt.txt")" --model claude-sonnet-5-5 --output-format json \
   --setting-sources project --strict-mcp-config --permission-mode acceptEdits \
   --allowedTools "Read Write Edit Glob Grep Skill Bash" --max-turns 120 > result.json
