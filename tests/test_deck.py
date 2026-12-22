@@ -117,7 +117,7 @@ def test_a_header_may_say_what_it_is(tmp_path, capsys):
 
 def test_unpack_gives_the_text_back(tmp_path):
     src = tmp_path / 'deck.md'
-    src.write_text(text_of(True), encoding='utf-8', newline='\n')
+    src.write_bytes((text_of(True)).encode('utf-8'))
     assert deck.main(['build', str(src), '--no-check']) == 0
     assert deck.main(['unpack', str(tmp_path / 'deck.html'), '-o', str(tmp_path / 'back.md')]) == 0
     assert (tmp_path / 'back.md').read_text(encoding='utf-8') == text_of(True)
