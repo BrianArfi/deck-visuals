@@ -1,5 +1,6 @@
 # python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -19,16 +20,16 @@ DATA_LINES = {
     'numbers': ([], lambda r, n: '- Name%d | detail | from=25 to=%d good=down' % (r, r + 1)),
     'bars': ([], lambda r, n: '- Name%d | %d' % (r, r + 1)),
     'lines': (['x: One | Two | Three'], lambda r, n: '- Name%d | %d %d %d' % (r, 9 + r * 4, 6 + r * 4, 2 + r * 4)),
-    'share': (['total: 21'], lambda r, n: '- Name%d | %d' % (r, {2: [11, 10], 6: [1, 2, 3, 4, 5, 6]}[n][r])),
+    'share': (['total: 21'], lambda r, n: '- Name%d | %d' % (r, {2: [11, 10], 3: [6, 7, 8], 6: [1, 2, 3, 4, 5, 6]}[n][r])),
     'timeline': ([], lambda r, n: '- %d Jan | Name%d' % (r + 1, r)),
     'plan': ([], lambda r, n: '- Name%d | %d-%d' % (r, r + 1, r + 2)),
     'table': (['columns: Row | One'], lambda r, n: '- Name%d | %d' % (r, r)),
 }
 
 
-def slide(kind, most):
+def slide(kind, most, count=None):
     spec, i = CAT[kind], 1 if most else 0
-    n = spec['items'][i]
+    n = spec['items'][i] if count is None else min(max(count, spec['items'][0]), spec['items'][1])
     plus = spec.get('plus', [0, 0])[i]
     out = ['# This title says what the %s slide shows' % kind, '@' + kind]
     if kind == 'quote':
@@ -75,6 +76,24 @@ def text_of(most):
     return '---\ntitle: Stress\n---\n' + '\n'.join(slide(k, most) for k in CAT)
 
 
+# title, name, detail, job
+RTL = {'ar': ('هذا العنوان يقول ما تعرضه الشريحة', 'الفريق', 'كل يوم عمل', 'مدير'),
+       'he': ('הכותרת אומרת מה השקף מראה', 'צוות', 'בכל יום עבודה', 'מנהל')}
+
+
+def rtl_text(lang, kinds):
+    """Every scene once with three or four items and short labels in a right to left language."""
+    title, name, detail, job = RTL[lang]
+    out = []
+    for kind in kinds:
+        text = slide(kind, False, 3)
+        text = re.sub(r'# This title .*', '# ' + title, text)
+        text = re.sub(r'\b(Name|Item|Row|Fact|Point|Child|One|Two|Three|Four|Low|High|Rare|Often)(?![a-z:(])',
+                      lambda m: name if m[1] in ('Name', 'Item', 'Row', 'Fact', 'Point', 'Child') else job, text)
+        out.append(text.replace('detail', detail).replace('Job', job))
+    return '---\nlang: %s\n---\n' % lang + '\n'.join(out)
+
+
 def test_every_scene_has_a_drawer_and_back():
     engine = deck.asset('engine.js')
     import re
@@ -101,11 +120,12 @@ def test_new_story_parses(tmp_path, story):
 
 
 @pytest.mark.parametrize('theme', ['light', 'dark'])
-@pytest.mark.parametrize('most', [False, True], ids=['fewest', 'most'])
+@pytest.mark.parametrize('most', [False, True, 'ar', 'he'], ids=['fewest', 'most', 'arabic', 'hebrew'])
 def test_layout_is_clean_and_the_overview_keeps_text_in_place(tmp_path, most, theme):
     if not chrome.find_browser():
         pytest.skip('no Chrome or Edge')
-    page, _ = deck.render(text_of(most).replace('title: Stress', 'title: Stress\ntheme: ' + theme), tmp_path)
+    text = rtl_text(most, CAT) if most in RTL else text_of(most).replace('---\n', '---\ntitle: Stress\n', 0)
+    page, _ = deck.render(text.replace('---\n', '---\ntheme: %s\n' % theme, 1), tmp_path)
     out = tmp_path / 'd.html'
     out.write_text(page, encoding='utf-8', newline='\n')
     where = '''DECK.slides.map(s => { const S = s.getBoundingClientRect(), k = S.width / 1280;
