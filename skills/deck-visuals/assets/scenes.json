@@ -2,7 +2,7 @@
 "meta": {
   "title": "name of the deck",
   "author": "who presents",
-  "style": "clean",
+  "style": "clean (default), ink, bold, soft, terminal or blueprint",
   "theme": "light (default) or dark",
   "accent": "#hex colour that replaces the blue",
   "logo": "path of an SVG or PNG logo",

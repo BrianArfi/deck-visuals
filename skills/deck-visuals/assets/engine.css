@@ -952,3 +952,40 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 [data-style=blueprint] .wires path{stroke-width:1.25}
 [data-style=blueprint] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark){border-radius:0}
 :root[data-style=ink],[data-style=ink] .slide{--accent-tint:color-mix(in srgb,var(--accent) 4%,var(--bg))}
+
+/* ---------------- the style shapes on matrix, layers, agenda, quote, split and end */
+[data-style=ink] .matrix :is(.field){border-inline-start:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+[data-style=ink] :is(.pt i){background:var(--bg);border:2px solid var(--ink)}
+[data-style=ink] :is(.pt.on i){background:var(--accent);border-color:var(--accent)}
+[data-style=ink] :is(.part-row.now){border-width:0;border-block:4px double var(--accent)}
+[data-style=ink] .said :is(.by){border-inline-start:0;padding-inline-start:0;border-top:3px double var(--ink);padding-top:12px;font-style:italic}
+[data-style=ink] :is(.split .shown.drawn){background:transparent;border-block:1px solid var(--line)}
+[data-style=ink] .qrbox :is(.qr){border:1px solid var(--ink);border-radius:0}
+[data-style=ink] .qrbox :is(figcaption){font-style:italic}
+
+[data-style=bold] .matrix :is(.field){border-inline-start-width:10px;border-bottom-width:10px;border-color:var(--ink)}
+[data-style=bold] :is(.pt i,.contact>i,.split .li>i,.part-row .no){border-radius:0}
+[data-style=bold] .said :is(.by){border-inline-start-width:18px}
+[data-style=bold] :is(.part-row.now){border:0;border-inline-start:18px solid var(--accent)}
+[data-style=bold] .qrbox :is(.qr){border:12px solid var(--ink);border-radius:0}
+
+[data-style=soft] .matrix :is(.field){border:0;border-radius:36px;background:var(--surface)}
+[data-style=soft] .said :is(.by){border:0;background:var(--tint,var(--surface));border-radius:999px;padding:12px 30px}
+[data-style=soft] :is(.split .shown,.face){border-radius:44px}
+[data-style=soft] .qrbox :is(.qr){border:0;border-radius:32px;box-shadow:0 10px 24px -16px rgba(60,40,140,.55)}
+
+[data-style=terminal] .matrix :is(.field){border-inline-start:1px solid var(--trim);border-bottom:1px solid var(--trim)}
+[data-style=terminal] :is(.pt i,.contact>i,.split .li>i,.part-row .no){border-radius:0}
+[data-style=terminal] :is(.part-row.now){border-color:var(--accent);border-width:1px;border-inline-start-width:8px}
+[data-style=terminal] .said :is(.by){border-inline-start:0;padding-inline-start:0;border-top:1px dashed var(--trim);padding-top:14px;font-family:var(--mono)}
+[data-style=terminal] :is(.split .shown){border-radius:0;border:1px solid var(--line);border-top-width:8px}
+[data-style=terminal] .qrbox :is(.qr){border:1px solid var(--trim);border-top-width:28px;border-radius:0}
+[data-style=terminal] .qrbox :is(figcaption){font-family:var(--mono)}
+
+[data-style=blueprint] .matrix :is(.field){border-inline-start:1.25px solid var(--ink);border-bottom:1.25px solid var(--ink)}
+[data-style=blueprint] :is(.pt i){background:var(--bg);border:1.5px solid var(--ink);outline:1px solid var(--line);outline-offset:4px}
+[data-style=blueprint] :is(.pt.on i){background:var(--accent);border-color:var(--accent);outline-color:var(--accent);box-shadow:none}
+[data-style=blueprint] :is(.part-row.now){border-width:1.25px;outline:1px solid var(--accent);outline-offset:-6px}
+[data-style=blueprint] .said :is(.by){border-inline-start-width:1px;font-family:var(--mono)}
+[data-style=blueprint] :is(.split .shown){border-radius:0;border:1.25px solid var(--line);outline:1px solid var(--line);outline-offset:-8px}
+[data-style=blueprint] .qrbox :is(.qr){border:1.25px solid var(--ink);border-radius:0;outline:1px solid var(--line);outline-offset:7px}
