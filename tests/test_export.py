@@ -85,6 +85,22 @@ def test_notes(built, capsys, tmp_path):
     assert 'Open with <the> story & pause.' in text
 
 
+def test_notes_keep_what_a_person_wrote(built, capsys, tmp_path):
+    out = tmp_path / 'n.md'
+    assert run(capsys, 'notes', built, '-o', out)[0] == 0
+    assert run(capsys, 'notes', built, '-o', out)[0] == 0  # not touched by anyone: written again
+    out.write_bytes(out.read_bytes().replace(b'\n', b'\r\n'))
+    assert run(capsys, 'notes', built, '-o', out)[0] == 0  # git may change the line ends
+    mine = out.read_text(encoding='utf-8').replace('Open with', 'Smile, then open with')
+    out.write_text(mine, encoding='utf-8')
+    code, line = run(capsys, 'notes', built, '-o', out)
+    assert code == 2 and 'changes made by hand' in line and out.read_text(encoding='utf-8') == mine
+    assert run(capsys, 'notes', built, '-o', out, '--force')[0] == 0
+    assert 'Smile' not in out.read_text(encoding='utf-8')
+    out.write_text('my own file', encoding='utf-8')
+    assert run(capsys, 'notes', built, '-o', out)[0] == 2
+
+
 def test_bad_input(built, capsys, tmp_path):
     (tmp_path / 'old.html').write_text('<html></html>', encoding='utf-8')
     code, line = run(capsys, 'notes', tmp_path / 'old.html')

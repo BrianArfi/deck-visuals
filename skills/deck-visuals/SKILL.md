@@ -73,7 +73,7 @@ Header: `title author lang theme: dark style accent logo footer minutes`.
 | `@table` | exact values, `columns:` |
 | `@statement` | one sentence, `number:` |
 | `@points` | separate facts, when no drawing fits |
-| `@end` | the ask, contacts, `qr:` |
+| `@end` | `- the ask \| detail`, `- contact`, `qr:` |
 
 18 more (chart, plan, system, matrix, funnel, tree, quote, agenda, image, code, custom...): `deck.py scenes`. Fields: `deck.py scenes <name>`. Do not read the references first.
 
