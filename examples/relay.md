@@ -45,6 +45,7 @@ source: operations team
 back: next shift
 + Daily summary | tone=good
 + Maintenance link | tone=planned
+source: what Relay does today
 
 # The incoming lead confirms each issue on a phone
 @screen
