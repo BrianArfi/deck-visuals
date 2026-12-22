@@ -110,6 +110,28 @@ def scene_rules(n, b):
             out.append('%s: the parts add up to %g, not %g. Fix a number or set total:' % (here, total, want))
         elif total <= 0:
             out.append('%s: the parts add up to nothing' % here)
+    elif kind == 'timeline' and opts.get('now') and not named(items, opts['now']):
+        out.append('%s: now: "%s" is not one of the dates' % (here, opts['now']))
+    elif kind == 'plan':
+        cols = [x.strip().lower() for x in opts.get('over', '').split('|') if x.strip()]
+        last = len(cols) or 16
+        for it in items:
+            m = re.match(r'^\s*(\d+)(?:\s*-\s*(\d+))?\s*$', it['detail'])
+            first, to = (int(m.group(1)), int(m.group(2) or m.group(1))) if m else (0, 0)
+            need(1 <= first <= to <= last, it['line'], '"%s" is not a column or range inside 1-%d, like 1-2' % (it['detail'], last))
+        now = opts.get('now', '').strip().lower()
+        if now and now not in cols and not (now.isdigit() and 1 <= int(now) <= last):
+            out.append('%s: now: wants a column name or number' % here)
+    elif kind == 'table' and opts.get('columns'):
+        cols = [c.strip() for c in opts['columns'].split('|')]
+        if not 2 <= len(cols) <= 6:
+            out.append('%s: table wants 2 to 6 columns, split by |' % here)
+        for it in items:
+            have = 1 + len(([it['detail']] if it['detail'] or it['more'] else []) + it['more'])
+            need(have == len(cols), it['line'], 'this row has %d cells, columns: names %d' % (have, len(cols)))
+        pick = opts.get('pick', '').lower()
+        if pick and pick not in [c.lower() for c in cols] and not named(items, pick):
+            out.append('%s: pick: "%s" is not a column or a row name' % (here, opts['pick']))
     return out
 
 
@@ -207,6 +229,10 @@ def render(text, base):
         for im in b['images']:
             media[im['src']] = data_uri(im['src'], base, im['line'])
             images.append({'src': im['src'], 'alt': im['alt'], 'video': media[im['src']].startswith('data:video')})
+        for it in b['items']:
+            src = it['attrs'].get('image')
+            if src:
+                media[src] = data_uri(src, base, it['line'])
         slides.append(dict({k: b[k] for k in ('kind', 'title', 'opts', 'items', 'plus', 'notes', 'text', 'line')},
                            images=images))
     data = {'meta': meta, 'slides': slides, 'media': media, 'icons': icons_used(doc),

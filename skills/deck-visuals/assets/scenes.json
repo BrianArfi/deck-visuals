@@ -66,6 +66,21 @@
   "share": {"use": "parts of one whole", "items": [2, 6, "part name | number | detail"],
     "opts": {"as": "bar (default) or dots, a grid of 100", "total": "what the parts must add up to, without it they are percent and add up to 100", "unit": "printed with every number", "mark": "name of the part that matters, default the first"},
     "attrs": {},
-    "example": "- Not passed on | 54 | said nowhere\n- Passed on late | 31 | after the shift began\n- Passed on in time | 15"}
+    "example": "- Not passed on | 54 | said nowhere\n- Passed on late | 31 | after the shift began\n- Passed on in time | 15"},
+  "steps": {"use": "numbered steps to follow, each with a picture", "items": [2, 6, "step | detail"],
+    "opts": {}, "attrs": {"icon": "a name from the icon list", "art": "see art values", "image": "a picture file"},
+    "example": "- Say what is open | one minute, into the phone | icon=mic\n- Check the list | fix a name or a date | icon=list-checks\n- Confirm together | before leaving the floor | icon=check"},
+  "timeline": {"use": "dates in order, what is done and what is planned", "items": [3, 7, "date | what happens | detail"],
+    "opts": {"now": "the date in the list that is today: earlier ones are done, later ones planned. Without it, tone=planned marks what is not done"},
+    "attrs": {},
+    "example": "- 6 Jan | Start at Site 4 | 12 leads\n- 20 Jan | Add Site 9\n- 2 Feb | Review | under 2 missed a week\n- 2 Mar | All sites\nnow: 20 Jan"},
+  "plan": {"use": "work in rows over weeks or months", "items": [2, 7, "row name | first-last column | detail"],
+    "opts": {"over": "column names split by |, without it the columns are numbered", "unit": "name of the numbered columns, default week", "now": "column name or number that is today"},
+    "attrs": {},
+    "example": "over: Jan | Feb | Mar | Apr\nnow: Feb\n- Set up phones | 1\n- Pilot at two sites | 1-2\n- Review | 3 | go or stop\n- Roll out | 3-4"},
+  "table": {"use": "several values for several rows, when the exact numbers matter", "items": [2, 7, "row name | cell | cell"],
+    "opts": {"columns": "2 to 6 column names split by |, the first one names the rows", "pick": "a column name or a row name to mark"},
+    "need": ["columns"], "attrs": {},
+    "example": "columns: Site | Handovers | Missed | Minutes\npick: Site 4\n- Site 4 | 84 | 1 | 6\n- Site 7 | 80 | 9 | 24\n- Site 9 | 76 | 7 | 22"}
 }
 }

@@ -15,6 +15,17 @@ CAT = deck.catalog()['kinds']
 PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
 
+DATA_LINES = {
+    'numbers': ([], lambda r, n: '- Name%d | detail | from=25 to=%d good=down' % (r, r + 1)),
+    'bars': ([], lambda r, n: '- Name%d | %d' % (r, r + 1)),
+    'lines': (['x: One | Two | Three'], lambda r, n: '- Name%d | %d %d %d' % (r, 9 + r * 4, 6 + r * 4, 2 + r * 4)),
+    'share': (['total: 21'], lambda r, n: '- Name%d | %d' % (r, {2: [11, 10], 6: [1, 2, 3, 4, 5, 6]}[n][r])),
+    'timeline': ([], lambda r, n: '- %d Jan | Name%d' % (r + 1, r)),
+    'plan': ([], lambda r, n: '- Name%d | %d-%d' % (r, r + 1, r + 2)),
+    'table': (['columns: Row | One'], lambda r, n: '- Name%d | %d' % (r, r)),
+}
+
+
 def slide(kind, most):
     spec, i = CAT[kind], 1 if most else 0
     n = spec['items'][i]
@@ -26,6 +37,9 @@ def slide(kind, most):
     elif kind == 'screen':
         out.append('![a screen](%s)' % PNG)
         out += ['- Fact %d' % r for r in range(n)]
+    elif kind in DATA_LINES:
+        head, line = DATA_LINES[kind]
+        out += head + [line(r, n) for r in range(n)]
     else:
         out += ['- Name%d' % r for r in range(n)]
         if kind == 'before-after' and most:
@@ -85,3 +99,52 @@ def test_layout_is_clean_and_the_overview_keeps_text_in_place(tmp_path, most, th
     for a, b in zip(full, grid):
         for p, q in zip(a, b):
             assert max(abs(x - y) for x, y in zip(p, q)) < 3
+
+
+def test_charts_are_to_scale(tmp_path):
+    if not chrome.find_browser():
+        pytest.skip('no Chrome or Edge')
+    text = """---
+title: Scale
+---
+# The bars show the numbers to scale
+@bars
+- One | 25
+- Two | 1,100
+- Three | 0
+# The points show the numbers from zero
+@lines
+x: a | b | c
+- One | 8 2 0
+- Two | 4 6 1
+"""
+    page, _ = deck.render(text, tmp_path)
+    out = tmp_path / 'd.html'
+    out.write_text(page, encoding='utf-8', newline='\n')
+    with chrome.Browser(timeout=30) as br:
+        tab = br.tab(1280, 720)
+        tab.goto(out.as_uri() + '?still')
+        tab.eval('DECK.ready')
+        bars = tab.eval('[...document.querySelectorAll(".bars .fill")].map(e => '
+                        '[+e.dataset.v, e.getBoundingClientRect().height / e.parentElement.getBoundingClientRect().height])')
+        base = tab.eval('+document.querySelector(".base-line").getAttribute("d").split(" ")[1].split("H")[0]')
+        points = tab.eval('[...document.querySelectorAll(".series circle")].map(e => [+e.dataset.v, +e.getAttribute("cy")])')
+    assert [v for v, _ in bars] == [25, 1100, 0]
+    for value, part in bars:
+        assert part == pytest.approx(value / 1100, abs=.005)
+    unit = max((base - y) / v for v, y in points if v)
+    for value, y in points:
+        assert base - y == pytest.approx(value * unit, abs=.01)
+
+
+@pytest.mark.parametrize('lines, message', [
+    ('@share\n- A | 50\n- B | 30', 'add up to 80, not 100'),
+    ('@bars\n- A | many\n- B | 2', 'is not a number'),
+    ('@lines\nx: a | b\n- A | 1 2 3', 'x: has 2 labels'),
+    ('@plan\n- A | 3-1\n- B | 2', 'is not a column or range'),
+    ('@table\ncolumns: A | B\n- x | 1 | 2\n- y | 1', 'this row has 3 cells'),
+])
+def test_wrong_data_is_refused(lines, message):
+    with pytest.raises(deck.Problem) as exc:
+        deck.parse('# This title says what the slide shows\n' + lines + '\n')
+    assert message in str(exc.value)

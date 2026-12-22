@@ -691,6 +691,111 @@ SCENES.share = function (d, el) {
   };
 };
 
+/* ---------------- order and time */
+
+SCENES.steps = function (d, el) {
+  const n = d.items.length, two = n > 4;
+  const box = h('div', 'numbered n' + n + (two ? ' two' : ''));
+  box.style.setProperty('--cols', two ? Math.ceil(n / 2) : n);
+  d.items.forEach((it, i) => {
+    const panel = h('div', 'shot');
+    const spec = itemArt(it, '');
+    if (it.attrs.image) {
+      const img = h('img');
+      img.src = DATA.media[it.attrs.image] || it.attrs.image;
+      img.alt = plain(it.text);
+      panel.append(img);
+    } else if (spec) panel.append(art(spec, it.attrs.tone));
+    else panel.classList.add('bare');
+    panel.append(h('span', 'no', String(i + 1)));
+    const card = h('div', 'scard ' + tclass(tone(it, 'accent')), panel, txt('div', 'label', it.text, 24, 'stlabel'));
+    if (it.detail) card.append(txt('div', 'detail', it.detail, 18, 'stdetail'));
+    box.append(reveal(card, i));
+  });
+  el.append(box);
+};
+
+SCENES.timeline = function (d, el) {
+  const n = d.items.length, now = named(d.items, d.opts.now);
+  const line = h('div', 'timeline n' + n);
+  d.items.forEach((it, i) => {
+    const state = now >= 0 ? (i < now ? 'done' : i === now ? 'now' : 'planned') : it.attrs.tone === 'planned' ? 'planned' : 'done';
+    const next = now >= 0 ? i < now : i + 1 < n && d.items[i + 1].attrs.tone !== 'planned' && state === 'done';
+    const dot = h('div', 'dot', state === 'done' ? icon('check') : null);
+    const track = h('div', 'track-t' + (next ? ' solid-after' : ''), dot);
+    if (state === 'now') track.append(h('span', 'nowtag', 'now'));
+    const card = h('div', 'what', txt('div', 'label', it.detail, 24, 'tllabel'));
+    if (it.more[0]) card.append(txt('div', 'detail', it.more[0], 18, 'tldetail'));
+    const own = it.attrs.tone && it.attrs.tone !== 'planned' ? ' toned ' + tclass(it.attrs.tone) : '';
+    line.append(reveal(h('div', 'moment ' + state + own, txt('div', 'when', it.text, 24, 'when'), track, card), i));
+  });
+  el.append(line);
+};
+
+const span = v => { const [a, b] = String(v).split('-').map(x => parseInt(x, 10)); return [a, b || a]; };
+
+SCENES.plan = function (d, el) {
+  const given = d.opts.over ? d.opts.over.split('|').map(t => t.trim()) : null;
+  const n = given ? given.length : Math.max(...d.items.map(it => span(it.detail)[1]));
+  const unit = d.opts.unit || 'week';
+  const names = given || Array.from({length: n}, (x, i) => String(i + 1));
+  let now = -1;
+  if (d.opts.now) {
+    now = names.findIndex(x => same(x, d.opts.now));
+    if (now < 0) now = parseInt(d.opts.now, 10) - 1;
+  }
+  const box = h('div', 'plan');
+  const axis = h('div', 'cols');
+  names.forEach((x, i) => axis.append(txt('div', 'col' + (i === now ? ' current' : ''), x, 18, 'plcol')));
+  box.append(h('div', 'prow axis', h('div', 'pname', given ? null : h('span', 'unitname', unit)), axis));
+  d.items.forEach((it, i) => {
+    const [a, b] = span(it.detail);
+    const t = tone(it, 'accent');
+    const bar = h('i', 'job' + (now >= 0 && a - 1 > now || t === 'planned' ? ' later' : ''));
+    bar.style.insetInlineStart = (a - 1) / n * 100 + '%';
+    bar.style.width = `calc(${(b - a + 1) / n * 100}% - 8px)`;
+    bar.dataset.from = a; bar.dataset.to = b;
+    const lane = h('div', 'lane', bar);
+    lane.style.backgroundSize = `${100 / n}% 100%`;
+    if (now >= 0) {
+      const mark = h('u', 'nowline');
+      mark.style.insetInlineStart = (now + .5) / n * 100 + '%';
+      lane.append(mark);
+    }
+    const name = h('div', 'pname', txt('div', 'label', it.text, 24, 'pllabel'));
+    if (it.more[0]) name.append(txt('div', 'detail', it.more[0], 18, 'pldetail'));
+    box.append(reveal(h('div', 'prow ' + tclass(t), name, lane), i));
+  });
+  if (now >= 0) {
+    const tag = h('span', 'nowtag', 'now');
+    tag.style.insetInlineStart = (now + .5) / n * 100 + '%';
+    box.append(h('div', 'prow foot-now', h('div', 'pname'), h('div', 'lane', tag)));
+  }
+  el.append(box);
+};
+
+SCENES.table = function (d, el) {
+  const names = d.opts.columns.split('|').map(x => x.trim());
+  const rows = d.items.map(it => [it.text, it.detail, ...it.more]);
+  const numeric = names.map((x, c) => c > 0 && rows.every(r => /^\s*(-|n\/a|([$€£¥]|Rp)?\s*-?[\d.,]+\s*(%|[A-Za-z]{1,4})?)\s*$/.test(r[c] || '-')));
+  const pickCol = d.opts.pick ? names.findIndex(x => same(x, d.opts.pick)) : -1;
+  const pickRow = d.opts.pick && pickCol < 0 ? named(d.items, d.opts.pick) : -1;
+  const grid = h('div', 'tbl c' + names.length);
+  grid.style.gridTemplateColumns = `minmax(0,1.5fr) repeat(${names.length - 1},minmax(0,1fr))`;
+  grid.style.gridTemplateRows = `64px repeat(${rows.length},minmax(min-content,1fr))`;
+  grid.style.height = Math.min(430, 64 + rows.length * 100) + 'px';
+  const cell = (r, c, text) => {
+    let cls = (r < 0 ? 'th' : 'td') + (numeric[c] ? ' num' : '') + (c === 0 ? ' first' : '');
+    if (c === pickCol) cls += ' pick col' + (r < 0 ? ' top' : r === rows.length - 1 ? ' end' : '');
+    if (r === pickRow && r >= 0) cls += ' pick row' + (c === 0 ? ' head-end' : c === names.length - 1 ? ' tail-end' : '');
+    const x = h('div', cls, txt('span', '', text, c === 0 && r >= 0 ? 24 : 18, r < 0 ? 'thead' : 'tcell'));
+    grid.append(r < 0 ? x : reveal(x, r));
+  };
+  names.forEach((x, c) => cell(-1, c, x));
+  rows.forEach((row, r) => names.forEach((x, c) => cell(r, c, row[c] || '')));
+  el.append(grid);
+};
+
 /* ---------------------------------------------------------------- building the slides */
 
 const deck = document.getElementById('deck');

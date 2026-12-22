@@ -107,3 +107,84 @@ a few separate facts, when no drawing fits. `-` 2 to 6 label | detail. `icon=` a
 - Runs on the phones they have | nothing to buy | icon=phone
 - Audio is deleted | after 24 hours | icon=lock
 ```
+
+### @numbers
+1 to 4 big numbers, alone or as a change. `-` 1 to 4 label | detail. `value=` the number, like 61 or $4. `from=` the number before. `to=` the number after. `good=` down or up: which direction is good.
+
+```
+- Minutes to read a handover | at Site 4 | from=25 to=6 good=down
+- Issues with an owner | two week test | from=40% to=96% good=up
+```
+
+### @bars
+amounts against each other, to scale from zero. `-` 2 to 10 bar name | number. `unit:` printed with every number, like min or $. `mark:` name of the one bar that matters.
+
+```
+unit: min
+mark: Relay
+- Voice note | 25
+- Paper sheet | 18
+- Task app | 11
+- Relay | 6
+```
+
+### @lines
+how numbers move over time. `-` 1 to 4 series name | numbers split by spaces. `x:` 2 to 12 labels along the bottom, split by | (required). `unit:` printed with the numbers. `mark:` name of the series that matters, default the first.
+
+```
+x: Week 1 | Week 2 | Week 3 | Week 4
+- Site 4 | 7 6 3 1
+- Site 9 | 6 7 6 6
+```
+
+### @share
+parts of one whole. `-` 2 to 6 part name | number | detail. `as:` bar (default) or dots, a grid of 100. `total:` what the parts must add up to, without it they are percent and add up to 100. `unit:` printed with every number. `mark:` name of the part that matters, default the first.
+
+```
+- Not passed on | 54 | said nowhere
+- Passed on late | 31 | after the shift began
+- Passed on in time | 15
+```
+
+### @steps
+numbered steps to follow, each with a picture. `-` 2 to 6 step | detail. `icon=` a name from the icon list. `art=` see art values. `image=` a picture file.
+
+```
+- Say what is open | one minute, into the phone | icon=mic
+- Check the list | fix a name or a date | icon=list-checks
+- Confirm together | before leaving the floor | icon=check
+```
+
+### @timeline
+dates in order, what is done and what is planned. `-` 3 to 7 date | what happens | detail. `now:` the date in the list that is today: earlier ones are done, later ones planned. Without it, tone=planned marks what is not done.
+
+```
+- 6 Jan | Start at Site 4 | 12 leads
+- 20 Jan | Add Site 9
+- 2 Feb | Review | under 2 missed a week
+- 2 Mar | All sites
+now: 20 Jan
+```
+
+### @plan
+work in rows over weeks or months. `-` 2 to 7 row name | first-last column | detail. `over:` column names split by |, without it the columns are numbered. `unit:` name of the numbered columns, default week. `now:` column name or number that is today.
+
+```
+over: Jan | Feb | Mar | Apr
+now: Feb
+- Set up phones | 1
+- Pilot at two sites | 1-2
+- Review | 3 | go or stop
+- Roll out | 3-4
+```
+
+### @table
+several values for several rows, when the exact numbers matter. `-` 2 to 7 row name | cell | cell. `columns:` 2 to 6 column names split by |, the first one names the rows (required). `pick:` a column name or a row name to mark.
+
+```
+columns: Site | Handovers | Missed | Minutes
+pick: Site 4
+- Site 4 | 84 | 1 | 6
+- Site 7 | 80 | 9 | 24
+- Site 9 | 76 | 7 | 22
+```
