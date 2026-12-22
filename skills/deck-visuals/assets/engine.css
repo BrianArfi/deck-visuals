@@ -872,13 +872,13 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 
 /* ---- blueprint: a technical drawing; light = blue ink on graph paper */
 :root[data-style=blueprint]{
-  --bg:#fbfdff; --surface:#ffffff; --ink:#0e2d62; --mute:#3d5784; --line:#8fabd6; --grid:rgba(40,100,200,.11);
+  --bg:#fbfdff; --surface:#ffffff; --ink:#0e2d62; --mute:#3d5784; --line:#8fabd6; --grid:rgba(40,100,200,.17);
   --accent:#1350c4; --bad:#ae2029; --good:#0a6a4e; --plan:#825000; --on-accent:#ffffff;
   --font:Bahnschrift,"DIN Alternate","Roboto Condensed","Liberation Sans Narrow","Arial Narrow","Noto Sans",sans-serif;
   --title-weight:400; --title-space:.004em; --radius:0px;
 }
 :root[data-style=blueprint][data-theme=dark]{
-  --bg:#0c3261; --surface:#103b70; --ink:#f1f7ff; --mute:#bcd3f2; --line:#6c94c9; --grid:rgba(190,220,255,.10);
+  --bg:#0c3261; --surface:#103b70; --ink:#f1f7ff; --mute:#bcd3f2; --line:#6c94c9; --grid:rgba(190,220,255,.15);
   --accent:#8de4ff; --bad:#ffbab2; --good:#96f0c0; --plan:#ffd27f; --on-accent:#0c3261; --lift:38%;
 }
 [data-style=blueprint] :where(.slide){background-image:
