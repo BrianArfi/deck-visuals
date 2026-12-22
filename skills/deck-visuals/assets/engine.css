@@ -764,3 +764,55 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 [data-style=bold] :where(.ask){font-weight:800}
 [data-style=bold] .wires path{stroke-width:4.5;stroke-linecap:butt;stroke-linejoin:miter}
 [data-style=bold] :where(.bars .fill,.ftrack .fill,.whole i,.job,code){border-radius:0}
+
+/* ---- soft: rounded pastel surfaces */
+:root[data-style=soft]{
+  --bg:#f6f3fc; --surface:#ffffff; --ink:#2a2542; --mute:#585270; --line:#ddd6f0;
+  --accent:#5941c2; --bad:#a82c4c; --good:#0f6a54; --plan:#85500c; --on-accent:#ffffff;
+  --font:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI Variable Text","Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --title-weight:700; --title-space:-.012em; --radius:30px;
+}
+:root[data-style=soft][data-theme=dark]{
+  --bg:#1d1a2e; --surface:#2b2744; --ink:#f2effc; --mute:#bdb7d6; --line:#423d63;
+  --accent:#b8a9ff; --bad:#ff9fb2; --good:#82dcbc; --plan:#f2c078; --on-accent:#1d1a2e;
+}
+:root[data-style=soft],[data-style=soft] .slide{
+  --accent-tint:color-mix(in srgb,var(--accent) 8%,var(--surface));
+  --bad-tint:color-mix(in srgb,var(--bad) 11%,var(--bg));
+  --good-tint:color-mix(in srgb,var(--good) 13%,var(--bg));
+  --plan-tint:color-mix(in srgb,var(--plan) 11%,var(--bg))}
+[data-style=soft] :where(.slide){background-image:
+  radial-gradient(circle 340px at 1270px -30px,color-mix(in srgb,var(--accent) 17%,transparent) 98%,transparent),
+  radial-gradient(circle 190px at -20px 735px,color-mix(in srgb,var(--good) 14%,transparent) 98%,transparent)}
+[data-style=soft] :where(.tag){display:table;background:var(--accent-tint);border-radius:999px;padding:2px 16px;letter-spacing:.05em}
+[data-style=soft] .tag:where(.t-bad,.t-good,.t-planned,.t-mute){background:var(--tint)}
+/* every item is its own rounded pill or card, lifted a little, with no rules between */
+[data-style=soft] :where(.row,.row:last-child){border:0;background:var(--surface);border-radius:var(--radius);padding:10px 24px;margin:6px 0;
+  box-shadow:0 10px 26px -18px rgba(60,40,140,.55)}
+[data-style=soft] :where(.rows){margin-bottom:-6px}
+[data-style=soft] :where(.cell2){border:0;background:var(--surface);border-radius:var(--radius);padding:18px 24px;margin:7px 0}
+[data-style=soft] :where(.cols2){column-gap:28px}
+[data-style=soft] :where(.fact,.fact:first-child){border:0;background:var(--surface);border-radius:22px;padding:16px 22px}
+[data-style=soft] :where(.cmp,.tbl){background:var(--surface);border-radius:var(--radius);padding:8px 18px 14px;box-shadow:0 16px 40px -28px rgba(60,40,140,.6)}
+[data-style=soft] :where(.li){border-top-width:0}
+[data-style=soft] :where(.side-b){border:0;background:var(--surface)}
+[data-style=soft] :where(.panel,.shot,.numcell){border-radius:44px}
+[data-style=soft] :where(.node,.port,.leaf,.chip,.part-row,.term){border-width:0;box-shadow:0 10px 24px -16px rgba(60,40,140,.55)}
+[data-style=soft] :where(.node){border-radius:32px}
+[data-style=soft] :where(.node.toned){background:var(--tint)}
+[data-style=soft] :where(.port,.part-row){border-radius:999px;padding-inline:28px}
+[data-style=soft] :where(.leaf){border-radius:22px;background:var(--tint,var(--surface))}
+[data-style=soft] :where(.block,.layer){border-width:0;border-radius:999px;padding-inline:44px}
+[data-style=soft] :where(.layer.plain){background:var(--surface)}
+[data-style=soft] .system :where(.part){border-width:0;background:var(--tint);border-radius:36px}
+[data-style=soft] :where(.disc){border-radius:38%}
+[data-style=soft] .k-title :where(.stage-art){border-radius:44% 56% 52% 48%/52% 46% 54% 48%}
+[data-style=soft] .k-title :where(.by){border-top:0;background:var(--surface);border-radius:999px;padding:10px 26px}
+[data-style=soft] .cmp>.colname.pick{border-top:0;border-radius:24px 24px 0 0}
+[data-style=soft] .tbl>.th.pick{border-top:0;border-radius:24px 24px 0 0}
+[data-style=soft] :where(.track,.track i){border-radius:999px}
+[data-style=soft] :where(.face,.shown,.caption,.ask){border-radius:36px}
+[data-style=soft] :where(.ask){border-radius:999px}
+[data-style=soft] .wires path{stroke-width:4;stroke-linecap:round}
+[data-style=soft] :where(.bars .fill,.ftrack .fill,.job){border-radius:18px}
+[data-style=soft] :where(.whole i){border-radius:22px}
