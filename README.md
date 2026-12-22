@@ -2,14 +2,13 @@
 
 **Slides that show the idea, not a wall of text.**
 
-A free skill for Claude and Codex. Your AI suggests a picture, a real screen, a chart or plain text for every slide, asks you once, then builds the deck as one HTML file you present from a browser.
+For people who have to present something and get twelve slides of bullets back when they ask their AI for a deck.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-green.svg)](CHANGELOG.md)
+[![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-green.svg)](CHANGELOG.md)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](#60-second-start)
 
-![Animated. On the left, the headline "Slides that show the idea, not a wall of text". On the right, a terminal types "Make a deck to pitch the new onboarding flow.", then writes one takeaway per slide, suggests picture, screen, chart or text for each, asks one question and builds from 14 ready scenes. A card lands: deck ready for your review, with one HTML file that presents from a browser, pictures where they help and text where words matter, and one slide flagged because it needs a real screenshot.](docs/hero.gif)
-
-**[Install it](#install)** in one line.
+![On the left, a short text file: a title, a scene name such as @loop or @flow, and a few lines of items. On the right, the real slide each block becomes: a loop of steps with a big number, a chain of three steps with a return arrow, and a comparison table with one column picked.](docs/hero.gif)
 
 ## Sound familiar?
 
@@ -18,81 +17,135 @@ A free skill for Claude and Codex. Your AI suggests a picture, a real screen, a 
 - You say "make it more visual". Now there is an icon next to every bullet.
 - You say it again. Now the price table is a picture, and nobody can read the prices.
 
-![Animated before and after. Before: six cards pile up about a typical AI-made deck. Every slide is five bullets. People read ahead and stop listening. Icons decorate and say nothing. Red means bad on one slide and brand on the next. A feature that is not built looks finished. You say more visual and every slide gets a picture. A wipe turns the label to After: a terminal runs "Make this deck more visual." and five outcomes appear: each slide gets the treatment its message needs, you approve the plan before anything is built, each colour keeps one meaning, unbuilt parts carry a dashed tag, and decisions and exact values stay as text.](docs/before-after.gif)
-
-<sub>Illustration of a typical AI-made deck.</sub>
-
-## What you get
-
-These are the 14 scenes in the starter, recorded from the real file. The names and numbers in them are examples.
-
-![Animated tour of the starter deck, one slide at a time in the dark theme: three pictures of one problem, a loop with a cost, four steps stacking up, a flow with a return arrow, three rows compared, a screenshot frame with three numbers, three marked steps, a system diagram with commands, a hub between sources and people, a before and after network, people with dates and a question, a one-sentence statement, a table of three options, and three numbered points.](docs/scenes.gif)
-
-- **11 visual or mixed scenes**: three pictures, loop, stacking up, flow, comparison, real screen, marked steps, system, hub, before and after, people with dates and the ask.
-- **3 text scenes**: one statement, one table, separate points.
-- **A deck engine**: arrow keys, `Esc` for the overview, `F` for full screen, `N` for speaker notes, `T` for light or dark.
-- **One file.** No external fonts, scripts or images, so it works without Wi-Fi.
+**deck-visuals has your AI write one short text file, and builds from it a deck where ideas are drawn and exact words stay text.** The result is one HTML file that you present from a browser.
 
 ## Install
 
-### Claude Code
-
+<!-- install:start -->
 ```
-/plugin marketplace add BrianArfi/deck-visuals
-/plugin install deck-visuals@deck-visuals
+Claude Code        claude plugin install deck-visuals --marketplace BrianArfi/deck-visuals
+Codex, Cursor and 40+ agents      npx skills add BrianArfi/deck-visuals
+claude.ai          download deck-visuals.zip from the latest release and upload it at claude.ai/customize/skills
 ```
+<!-- install:end -->
 
-### Codex
+By hand: copy the folder `skills/deck-visuals` to the skills folder of your agent. It needs Python 3.9 or newer. The layout check and the exports also need Chrome or Edge.
+
+Then say:
+
+- "Make slides to pitch a four week pilot to the operations lead. Facts are in notes.md."
+- "This deck has too much text. Turn quarterly-review.md into something more visual."
+- "Export the deck as a PowerPoint."
+
+## 60 second start
+
+No account and no packages. Build one of the example decks:
 
 ```bash
-npx skills add BrianArfi/deck-visuals -g -a codex
+git clone https://github.com/BrianArfi/deck-visuals
+cd deck-visuals
+python skills/deck-visuals/scripts/deck.py build examples/relay.md --open
 ```
 
-Restart Codex if the skill does not show up in `/skills`.
+It writes `examples/relay.html`, checks every slide in light and dark, writes one picture with all slides on it, and opens the deck. To start your own: `deck.py new --for pitch`, then edit `deck.md`.
 
-### Claude on the web or desktop app
+A slide in the text file is a title, a scene and a few lines:
 
-Download [`deck-visuals.zip`](https://github.com/BrianArfi/deck-visuals/releases/latest/download/deck-visuals.zip) and upload it at [claude.ai/customize/skills](https://claude.ai/customize/skills).
+```text
+# Relay turns 90 seconds of talk into owned actions
+@flow
+- Talk | 90 seconds, outgoing lead | icon=mic
+- List | owner and deadline | icon=list-checks
+- Confirm | incoming lead, on a phone | icon=check tone=good
+back: next shift
+```
 
-### By hand
+## What you can make
 
-Copy the folder `skills/deck-visuals` to `~/.claude/skills/` for Claude Code, or to `~/.agents/skills/` for Codex.
+Say the sentence to your agent. The right column names the scene it has for that job.
 
-## Use it
+| Your situation | What to say | It draws |
+| :-- | :-- | :-- |
+| You ask for approval of a pilot | "Make a decision deck: approve a four week pilot." | `@loop` for the cost, `@people` for who does what by when |
+| A weekly or monthly status | "Turn this status note into five slides." | `@numbers`, `@lines`, `@timeline` |
+| Two or three options | "Compare the three options and mark our pick." | `@compare` |
+| A new process for a team | "Teach the warehouse team the new handover, 15 minutes." | `@flow`, `@steps`, `@before-after` |
+| A product demo | "Show these screenshots and point at what matters." | `@screen` with a red box on the part |
+| An architecture review | "Explain how the order system fits together." | `@system`, `@layers`, `@hub` |
+| Numbers that must stay exact | "Keep the price table readable." | `@table` |
+| A talk in another language | "Bikin slide ngajar serah terima shift, bahasa Indonesia." | the same scenes, with the built-in words in Indonesian |
+| A client wants PowerPoint | "Export the deck as PowerPoint." | `deck.py pptx deck.html` |
+| You lost the text of a finished deck | "Get the text back from deck.html." | `deck.py unpack deck.html` |
 
-Ask in your own words, in any language:
+There are 32 scenes and 6 styles, each in light and dark. `deck.py scenes` lists the scenes, and [styles](skills/deck-visuals/references/styles.md) shows what each style is for. A deck can also use your accent colour, logo and footer.
 
-> Make a deck to pitch the new onboarding flow to our leadership team.
+![Eight real slides from the example decks, one after the other: a product screen with a marked spot, big numbers, a line chart in the blueprint style, a timeline in the terminal style, pictures in the soft style in Indonesian, a before and after, one sentence in the bold style, and the slide that asks for approval in the dark theme.](docs/tour.gif)
 
-> Make this deck more visual: ./quarterly-review.html
+While you present: arrows to move, `Esc` for the overview, `F` for full screen, `N` for notes, `T` for light or dark, `P` for the presenter window with a timer and the next slide.
 
-To call it by name: `/deck-visuals:deck-visuals` with the Claude Code plugin, `/deck-visuals` if you copied the folder, `$deck-visuals` in Codex.
+## Measured
+
+Build of a 7 slide deck, with the check in both themes and the contact sheet: 1.0 s on a quiet computer.
+
+<!-- measured: Kubi fills this after the old-against-new test -->
 
 ## How it works
 
-![Animated diagram of four steps, left to right. 1, write the titles: one takeaway per slide, and the titles alone tell the story. 2, suggest: picture, real screen, chart or text, with a reason for each slide. 3, highlighted, you choose once: as suggested, more visual or more text, plus up to three toss-up slides. 4, build and look: copy scenes from starter.html, screenshot every slide, light and dark. Below, a loop line: want a slide changed? Say which one, and only that slide is redrawn.](docs/how-it-works.gif)
+1. **The titles come first.** Your agent writes one takeaway per slide. Read in order, they tell the story.
+2. **One text file.** Each title gets a scene and its few lines, in `deck.md`.
+3. **Build and check.** `deck.py build` makes the HTML and measures it in the browser. It lists what does not fit or cannot be read, with the line to fix.
+4. **Change the text, not the HTML.** Edit the lines of one slide and build again.
 
-1. **It writes the titles first.** Each one states a takeaway. Read in order, they tell the whole story.
-2. **It suggests a treatment per slide**, with the reason. If a picture would only decorate, it suggests text.
-3. **You choose once**: as suggested, more visual, or more text. Slides that could go either way come with a small sketch of both.
-4. **It builds and looks.** It copies scenes from the starter, then screenshots the slides and checks them when it can run a browser.
+## What it runs, sends and keeps
 
-It also keeps the deck honest. Real products are shown as real screenshots, parts that are not built carry a dashed tag, and a number without a source is left out.
+- **Runs:** Python scripts on your computer, standard library only. For the check and the exports, the Chrome or Edge that is already installed, without a window and with a throwaway profile. `--open` uses your default browser.
+- **Sends:** nothing. No server, no telemetry, no downloads. A built deck loads nothing from the network, unless you write a web address into a `@custom` drawing yourself.
+- **Keeps:** only the files it writes, by default next to your text file: the HTML, the contact sheet and your exports.
+- **Note before you share:** the HTML holds your whole text file, speaker notes included. That is what `unpack` reads.
 
-## Good to know
+Details: [SECURITY.md](SECURITY.md).
 
-- It makes HTML decks. It does not make PowerPoint or Google Slides files.
-- For a PDF, take screenshots of the slides. There is no print layout yet.
-- Chrome, Chromium or Edge is needed only for the screenshot check.
+## Limits
 
-## Files
+- **In the PowerPoint export every slide is one picture.** You cannot edit its text in PowerPoint. The speaker notes are real text. Motion is gone.
+- It does not open or edit an existing `.pptx` or Google Slides file.
+- The check finds layout and contrast problems. It does not check that your facts are right.
+- You do not drag boxes around. A drawing that no scene covers needs `@custom`, your own SVG or HTML.
+- It uses the fonts of the computer that shows the deck, so line breaks can differ on another computer.
+- Built-in words come in 16 languages. The presenter window speaks English or Indonesian only.
 
-| File | What it is |
-| :--- | :--- |
-| [`SKILL.md`](skills/deck-visuals/SKILL.md) | The steps and rules your AI follows |
-| [`starter.html`](skills/deck-visuals/assets/starter.html) | The deck engine and the 14 scenes. Download it and press `Esc` to see them all |
-| [`CHANGELOG.md`](CHANGELOG.md) | What changed |
+## FAQ
+
+**Do I need to code?**
+No. You ask your agent in plain words, and you can edit the text file in any editor.
+
+**Does it work without Wi-Fi?**
+Yes. Pictures, icons and drawings are inside the one HTML file.
+
+**And without Chrome or Edge?**
+The deck is still built. The layout is not checked, the line says so, and the exports do not work.
+
+**Can I use my own screenshots?**
+Yes. Put the file next to the text and name it on a `@screen` slide. Web addresses are refused, because the deck must work offline.
+
+**Can I get the PDF with my notes?**
+Yes: `deck.py pdf deck.html --notes`. A note too long for its page is cut, and the command says which slide.
+
+## Coming from 1.0
+
+You no longer edit a starter HTML file: you write `deck.md`. Decks made with 1.0 still open and present. See the [CHANGELOG](CHANGELOG.md).
+
+## Related skills
+
+- `ai-prototype-kit`: describe screens in plain text, get a clickable prototype or a page to share
+- `artifact-comments`: pin comments to the exact spot on any HTML page
+- `animated-readme`: a README people get in ten seconds, with GIFs rendered from HTML
+- `gdoc-surgical`: edit a live Google Doc without wiping other people's edits
+- `voiceprint`: measure how you really write, hold every AI draft to it
+- `id-voice-gate`: catch AI Indonesian that reads like a translation
+
+All seven: https://github.com/BrianArfi/skills
 
 ## Licence
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Made by [Brian Arfi](https://brianarfi.com/skills). The animations in this README are made with [animated-readme](https://github.com/BrianArfi/animated-readme).
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Icons: see [their licence](skills/deck-visuals/assets/icons-LICENSE.txt). Made by [Brian Arfi](https://brianarfi.com/skills). The animations in this README are made with [animated-readme](https://github.com/BrianArfi/animated-readme).
