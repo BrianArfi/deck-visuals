@@ -85,9 +85,15 @@ While you present: arrows to move, `Esc` for the overview, `F` for full screen, 
 
 ## Measured
 
-Build of a 7 slide deck, with the check in both themes and the contact sheet: 1.0 s on a quiet computer.
+The same one page brief, turned into nine slides by the same agent (Claude Sonnet 5.5 in Claude Code):
 
-<!-- measured: Kubi fills this after the old-against-new test -->
+| | 1.0.0, one run | 2.0.0, two runs |
+| :--- | :--- | :--- |
+| Text the agent writes | 15,976 tokens | 2,923 and 3,071 tokens |
+| Cost of the whole run | $0.44 | $0.12 and $0.14 |
+| Time | 162 s | 79 and 81 s |
+
+One brief on one busy computer, so your numbers will differ. The build itself, with the check in both themes and the contact sheet, takes 1.0 s for 7 slides on a quiet computer.
 
 ## How it works
 
