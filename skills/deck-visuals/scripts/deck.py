@@ -24,6 +24,7 @@ VERSION = '2.0.0'
 ASSETS = Path(__file__).resolve().parent.parent / 'assets'
 REFERENCE = ASSETS.parent / 'references' / 'scenes.md'
 TONES = ('bad', 'accent', 'good', 'planned', 'mute')
+OWN_CELLS = ('table', 'compare', 'plan', 'code', 'custom')     # cells that may hold a tone or an = of their own
 STYLES = ('clean', 'ink', 'bold', 'soft', 'terminal', 'blueprint')
 WORD_KEYS = ('before', 'after', 'planned', 'lower', 'higher', 'step', 'week', 'now', 'na', 'notes', 'slide')
 ART = ('icon', 'clock', 'dots', 'crowd', 'bubble', 'list', 'bar', 'number', 'doc', 'phone', 'window', 'voice')
@@ -192,6 +193,10 @@ def parse(text):
         raise Problem(str(exc))
     for b in doc['blocks']:
         b['kind'] = b['kind'] or ('points' if b['items'] else 'statement')
+        if b['kind'] not in OWN_CELLS:
+            keys = {*cat['all']['attrs'], *(cat['kinds'].get(b['kind'], {}).get('attrs') or {})}
+            for it in b['items'] + b['plus']:
+                outline.tail_attrs(it, keys)
     bad = outline.validate(doc, cat)
     meta = doc['meta']
     if meta.get('style', 'clean') not in STYLES:

@@ -1,11 +1,12 @@
 # python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
 """Tests for the text format. They ship with every skill that uses outline.py."""
-import os
 import sys
+from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, os.environ.get('OUTLINE_DIR') or os.path.dirname(os.path.abspath(__file__)))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(next((p.parent for p in HERE.parent.glob('skills/*/scripts/outline.py')), HERE)))
 import outline  # noqa: E402
 
 DOC = '''---
@@ -105,3 +106,14 @@ def test_reference_is_generated():
     page = outline.reference(CATALOG)
     assert '### @loop' in page and '(required)' in page and '3 to 6' in page
     assert '### @screen' not in outline.reference(CATALOG, only=['loop'])
+
+
+def test_an_attribute_after_a_note_is_read():
+    keys = {'tone', 'icon'}
+    b = outline.parse('# T\n- Name | 30 | the old way tone=bad\n- Name | a = b\n- Name | see a=b tone=good\n- Name | 5 {tone=good} tone=bad\n')['blocks'][0]
+    for it in b['items']:
+        outline.tail_attrs(it, keys)
+    one, two, three = b['items'][:3]
+    assert (one['detail'], one['more'], one['attrs']) == ('30', ['the old way'], {'tone': 'bad'})
+    assert (two['detail'], two['attrs']) == ('a = b', {})
+    assert three['attrs'].get('tone') in ('good', None) and 'a' not in three['attrs']
