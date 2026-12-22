@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0 (not released)
+
+- New: write a short text file, `deck.py build` makes the deck and checks it.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

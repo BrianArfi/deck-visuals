@@ -239,7 +239,7 @@ def browser_check(html, sheet, sheet_theme='light'):
     return found
 
 
-def report(doc, html, sheet, as_json=False, no_check=False):
+def report(doc, html, sheet, as_json=False, no_check=False, name=None):
     """Run both checks and print the few lines. -> number of problems, or None when the page was not checked."""
     found, hints = lint(doc)
     skipped = ''
@@ -268,12 +268,13 @@ def report(doc, html, sheet, as_json=False, no_check=False):
             pass
     minutes = doc['meta'].get('minutes') or (round(seconds / 60) if seconds else '')
     size = html.stat().st_size / 1024
+    name = name or html
     if as_json:
-        print(json.dumps({'html': str(html), 'slides': len(doc['blocks']), 'kb': round(size), 'problems': rows,
+        print(json.dumps({'html': str(name), 'slides': len(doc['blocks']), 'kb': round(size), 'problems': rows,
                           'hints': hints, 'skipped': skipped, 'sheet': str(sheet) if sheet else None},
                          separators=(',', ':')))
     else:
-        print('%s  %d slides, %d KB%s' % (html, len(doc['blocks']), round(size),
+        print('%s  %d slides, %d KB%s' % (name, len(doc['blocks']), round(size),
                                           ', about %s min' % minutes if minutes else ''))
         print('check: %s' % ('%d to fix' % len(rows) if rows else skipped or 'clean'))
         for p in rows[:20]:
@@ -322,7 +323,7 @@ def check(a):
             page, doc = render(read(path), path.resolve().parent)
             out = Path(tmp) / (path.stem + '.html')
             out.write_text(page, encoding='utf-8', newline='\n')
-            n = report(doc, out, None, a.json)
+            n = report(doc, out, None, a.json, name=path)
     return 3 if n is None else 1 if n else 0
 
 
@@ -364,7 +365,7 @@ def new(a):
                    if not line.startswith(('# ', '@', 'art:', '!['))]
         parts.append('# %s\n@%s\n%s\n> What you say on this slide.\n' % (title, kind, '\n'.join(example)))
     out.write_text('\n'.join(parts), encoding='utf-8', newline='\n')
-    print('%s  a %s story, %d slides. Edit it, then: deck.py build %s' % (out, a.story, len(STORIES[a.story]), out))
+    print('%s  %s %s story, %d slides. Edit it, then: deck.py build %s' % (out, 'an' if a.story[0] in 'aeiou' else 'a', a.story, len(STORIES[a.story]), out))
     return 0
 
 

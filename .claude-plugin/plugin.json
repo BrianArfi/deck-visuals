@@ -1,6 +1,6 @@
 {
   "name": "deck-visuals",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Build HTML slide decks that show ideas as pictures where a picture helps, and keep text where exact words matter.",
   "author": {
     "name": "Brian Arfi",
