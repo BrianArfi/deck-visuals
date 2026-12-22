@@ -401,8 +401,8 @@ def report(doc, html, sheet, as_json=False, no_check=False, name=None):
         import chrome
         try:
             found += browser_check(html, sheet, doc['meta'].get('theme', 'light'))
-        except chrome.NoBrowser:
-            skipped = 'no Chrome or Edge here, so the layout was not checked (text checks ran)'
+        except chrome.NoBrowser as exc:
+            skipped = 'the layout was not checked, text checks ran. %s' % str(exc)[:200]
         except chrome.PageError as exc:
             skipped = 'the browser check failed: %s' % str(exc)[:200]
     if skipped:

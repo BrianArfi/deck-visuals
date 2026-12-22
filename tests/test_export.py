@@ -235,3 +235,13 @@ def test_presenter(built):
         wait(main, '!!document.querySelector(".dvp-notes")')
         assert main.eval('document.querySelector(".dvp button").textContent') == 'Ulang waktu'
         assert main.eval('document.querySelector(".dvp-where").textContent') == 'Slide 1 dari 3'
+
+
+def test_no_browser_is_one_line_and_exit_3(tmp_path, monkeypatch, capsys):
+    md = tmp_path / 'talk.md'
+    md.write_text(TEXT, encoding='utf-8')
+    monkeypatch.setenv('CHROME_PATH', str(tmp_path / 'nothing.exe'))
+    for command in ('png', 'pdf', 'pptx'):
+        code, out = run(capsys, command, md)
+        assert code == 3
+        assert 'CHROME_PATH' in out and len(out.splitlines()) == 1
