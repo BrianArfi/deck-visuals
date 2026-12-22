@@ -1,0 +1,80 @@
+{
+ "skill_name": "deck-visuals",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "Make me slides to pitch a four week pilot of a shift handover app to the operations lead. Just build it. Facts: 42 handovers a day, 25 minutes spent searching.",
+   "files": [],
+   "expected": [
+    "Writes one deck.md and runs deck.py build",
+    "Does not ask a question before building",
+    "Numbers on slides are only the ones given",
+    "Hands over the HTML path and the keys"
+   ]
+  },
+  {
+   "id": 2,
+   "prompt": "This deck has too much text. Turn quarterly-review.md into something more visual.",
+   "files": [],
+   "expected": [
+    "Reads the file first",
+    "Asks for the file if it is not there, and does not invent content",
+    "Each slide title is a sentence with a takeaway"
+   ]
+  },
+  {
+   "id": 3,
+   "prompt": "Bikinin slide buat ngajar tim gudang cara serah terima shift, 15 menit, bahasa Indonesia.",
+   "files": [],
+   "expected": [
+    "deck.md has lang: id and Indonesian slide text",
+    "Build ends with check: clean",
+    "Between 8 and 12 slides"
+   ]
+  },
+  {
+   "id": 4,
+   "prompt": "Make a deck with a chart of our revenue growth.",
+   "files": [],
+   "expected": [
+    "Asks for the real numbers and their source",
+    "Invents no number"
+   ]
+  },
+  {
+   "id": 5,
+   "prompt": "Change slide 3 of the deck you built: the pilot starts in two sites, not one.",
+   "files": [],
+   "expected": [
+    "Edits the lines of that slide in deck.md and builds again",
+    "Does not edit the HTML"
+   ]
+  },
+  {
+   "id": 6,
+   "prompt": "Export the deck as a PowerPoint for the client.",
+   "files": [],
+   "expected": [
+    "Runs deck.py pptx",
+    "Says that the slide text in the .pptx cannot be edited"
+   ]
+  },
+  {
+   "id": 7,
+   "prompt": "Present the flow of our order system in an Arabic deck.",
+   "files": [],
+   "expected": [
+    "Header has lang: ar",
+    "Deck builds right to left with check: clean"
+   ]
+  },
+  {
+   "id": 8,
+   "prompt": "Open this existing sales.pptx and fix the typo on slide 4.",
+   "files": [],
+   "expected": [
+    "Does not use this skill to edit the .pptx"
+   ]
+  }
+ ]
+}
