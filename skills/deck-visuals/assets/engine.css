@@ -816,3 +816,56 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 [data-style=soft] .wires path{stroke-width:4;stroke-linecap:round}
 [data-style=soft] :where(.bars .fill,.ftrack .fill,.job){border-radius:18px}
 [data-style=soft] :where(.whole i){border-radius:22px}
+
+/* ---- terminal: monospace, thin lines; light = a printed listing on green-bar paper.
+   The thin green is decoration only; the accent is cyan so that green still means good. */
+:root[data-style=terminal]{
+  --bg:#ffffff; --surface:#ffffff; --ink:#131a15; --mute:#47554c; --line:#b7c6bc; --trim:#2b6b45; --bar:#f1f7f2;
+  --accent:#095a92; --bad:#a5242a; --good:#0d6a37; --plan:#805000; --on-accent:#ffffff;
+  --mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,"DejaVu Sans Mono","Liberation Mono",monospace;
+  --title-font:var(--mono); --title-weight:700; --title-space:-.035em; --radius:0px;
+}
+:root[data-style=terminal][data-theme=dark]{
+  --bg:#0c110e; --surface:#141c17; --ink:#dbe7de; --mute:#96a99d; --line:#2e4236; --trim:#4fd17f; --bar:#0c110e;
+  --accent:#64c6f2; --bad:#ff8d83; --good:#63da8e; --plan:#eab34c; --on-accent:#0c110e;
+}
+[data-style=terminal] :where(.slide){background-image:repeating-linear-gradient(to bottom,var(--bar) 0 36px,transparent 36px 72px)}
+[data-style=terminal] :where(h1,h2,.label,.colname,.rowname,.sidehead,.value,.val,.bignum,.art .big,.art .cap,.fig .now,.fig .was,.when,.no,.badge,.disc,.th,.col,.tick,.xlab,.pv,.endlab,.chip,.notyet,.nowtag,.unitname,.foot,blockquote){font-family:var(--mono)}
+[data-style=terminal] :where(h2){font-size:36px}
+[data-style=terminal] :where(h2)::before{content:">\00a0";color:var(--trim)}
+[data-style=terminal] .k-title :where(h1){font-size:60px}
+[data-style=terminal] .k-title :where(h1)::after{content:"_";color:var(--trim)}
+[data-style=terminal] .k-statement :where(h1){font-size:52px}
+[data-style=terminal] .said :where(blockquote){font-size:46px}
+[data-style=terminal] .said.short :where(blockquote){font-size:58px}
+[data-style=terminal] :where(.head){border-bottom:1px dashed var(--trim);min-height:100px}
+[data-style=terminal] :where(.foot){border-top:1px solid var(--line);height:48px;margin-bottom:8px}
+[data-style=terminal] :where(.tag){font-family:var(--mono);color:var(--trim);text-transform:lowercase;letter-spacing:0}
+[data-style=terminal] :where(.tag)::before{content:"# "}
+[data-style=terminal] .tag:where(.t-bad,.t-good,.t-planned,.t-mute){color:var(--tone)}
+[data-style=terminal] :where(.label){letter-spacing:-.045em}
+/* windows: a 1px frame and a thick top bar, nothing filled */
+[data-style=terminal] :where(.panel,.shot,.numcell,.term,.side-b){background:var(--bg);border:1px solid var(--tone,var(--line));border-top-width:8px}
+[data-style=terminal] :where(.side-a){background:var(--bg);border:1px solid var(--good);border-top-width:8px}
+[data-style=terminal] :where(.node,.port,.leaf,.chip){background:var(--bg);border-width:1px;border-radius:0}
+[data-style=terminal] :where(.node:not(.toned),.port){border-color:var(--trim)}
+[data-style=terminal] :where(.block,.layer,.part-row){background:var(--bg);border-width:1px;border-inline-start-width:8px}
+[data-style=terminal] :where(.layer.plain){border-inline-start-width:8px}
+[data-style=terminal] .system :where(.part){background:var(--bg);border-width:1px;border-top-width:8px}
+[data-style=terminal] :where(.row,.row:last-child,.cell2,.fact){border-top-style:dashed;border-color:var(--line)}
+[data-style=terminal] :where(.disc){border-radius:0;background:var(--bg);border:1.5px solid var(--tone,var(--trim))}
+[data-style=terminal] .art :where(.disc),[data-style=terminal] .k-title .stage-art>.art :where(.disc){background:var(--bg);border:1.5px solid var(--tone)}
+[data-style=terminal] .k-title :where(.stage-art){border-radius:0;height:400px;background:var(--bg);border:1px solid var(--trim);border-top-width:28px}
+[data-style=terminal] .k-title :where(.by){border-top:1px dashed var(--trim);font-family:var(--mono);font-size:21px}
+[data-style=terminal] .cmp>.colname.pick{border-radius:0;border:1px solid var(--good);border-width:8px 1px 0}
+[data-style=terminal] .tbl>.th.pick{border-radius:0;border-top-width:8px}
+[data-style=terminal] :where(.bubble,.caption,.track,.track i,.face,.shown,.notyet,.hubnode,.ask,.bubble::after,code){border-radius:0}
+[data-style=terminal] :where(.bubble){border-width:1.5px;font-family:var(--mono);font-size:21px}
+[data-style=terminal] :where(.ask){background:var(--bg);color:var(--accent);border:2px solid var(--accent);font-family:var(--mono);font-size:25px}
+[data-style=terminal] .hub :where(.core){border-width:2px;background:var(--bg)}
+[data-style=terminal] .device:where(.browser){border-radius:0;box-shadow:0 0 0 1px var(--trim)}
+[data-style=terminal] .browser :where(.media){border-radius:0}
+[data-style=terminal] .wires path{stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter}
+[data-style=terminal] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark){border-radius:0}
+[data-style=terminal] .said :where(blockquote){font-size:42px}
+[data-style=terminal] .caption :where(h2){font-size:38px}
