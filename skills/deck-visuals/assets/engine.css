@@ -675,6 +675,9 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 }
 [data-style=ink] :where(.head){border-bottom:3px double var(--line);min-height:100px}
 [data-style=ink] :where(.foot){border-top:1px solid var(--line);height:48px;margin-bottom:8px;font-style:italic}
+[data-style=ink] :where(h2){font-size:44px;line-height:1.14}
+[data-style=ink] .k-title :where(h1){font-size:80px}
+[data-style=ink] .k-statement :where(h1){font-size:68px}
 [data-style=ink] :where(.tag){font-variant-caps:all-small-caps;text-transform:none;font-size:23px;font-weight:700;letter-spacing:.1em;margin-bottom:6px}
 [data-style=ink] :where(.sidehead,.unitname,.term .lang){font-variant-caps:all-small-caps;text-transform:none;font-size:23px}
 [data-style=ink] :where(.bignum,.art .big){font-weight:400}
@@ -696,7 +699,7 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 [data-style=ink] .k-title :where(.stage-art){background:transparent;border:1px solid var(--line);box-shadow:inset 0 0 0 14px var(--bg),inset 0 0 0 15px var(--line)}
 [data-style=ink] .k-title :where(.by){border-top:3px double var(--ink);font-style:italic;font-weight:400}
 [data-style=ink] .cmp>:where(.colname){border-bottom:1px solid var(--ink);font-weight:400}
-[data-style=ink] .cmp>:where(.colname.pick){border-radius:0;border-top:5px double var(--good)}
+[data-style=ink] .cmp>.colname.pick{border-radius:0;border-top:5px double var(--good)}
 [data-style=ink] :where(.bubble,.caption,.track,.track i,.face,.shown){border-radius:0}
 [data-style=ink] :where(.bubble){border-width:1px}
 [data-style=ink] :where(.notyet){border-radius:0}
@@ -706,3 +709,58 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 [data-style=ink] :where(.hubnode){border-radius:0}
 [data-style=ink] .wires path{stroke-width:1.25}
 [data-style=ink] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark,code){border-radius:0}
+
+/* ---- bold: heavy type, flat colour blocks */
+:root[data-style=bold]{
+  --bg:#ffffff; --surface:#ecebe6; --ink:#0b0b0d; --mute:#45454d; --line:#0b0b0d;
+  --accent:#1d3ad1; --bad:#b50d1b; --good:#00663a; --plan:#824400; --on-accent:#ffffff;
+  --font:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue","Noto Sans",Arial,sans-serif;
+  --title-weight:900; --title-space:-.028em; --radius:0px;
+}
+:root[data-style=bold][data-theme=dark]{
+  --bg:#0c0c0e; --surface:#222226; --ink:#ffffff; --mute:#c6c6ce; --line:#ffffff;
+  --accent:#93a8ff; --bad:#ff8079; --good:#46d98b; --plan:#ffb53d; --on-accent:#0c0c0e;
+}
+:root[data-style=bold],[data-style=bold] .slide{
+  --accent-tint:color-mix(in srgb,var(--accent) 16%,var(--bg));
+  --bad-tint:color-mix(in srgb,var(--bad) 14%,var(--bg));
+  --good-tint:color-mix(in srgb,var(--good) 16%,var(--bg));
+  --plan-tint:color-mix(in srgb,var(--plan) 14%,var(--bg));
+  --mute-tint:color-mix(in srgb,var(--mute) 13%,var(--bg))}
+[data-style=bold] :where(.in){border-top:18px solid var(--accent);padding-top:30px}
+[data-style=bold] .k-image :where(.in){padding-top:0}
+[data-style=bold] :where(h2){font-size:48px;line-height:1.08}
+[data-style=bold] :where(.foot){font-weight:700}
+[data-style=bold] :where(.tag){display:table;background:var(--accent);color:var(--on-accent);padding:1px 12px;font-weight:800}
+[data-style=bold] .tag:where(.t-bad,.t-good,.t-planned,.t-mute){background:var(--tone);color:var(--bg)}
+[data-style=bold] :where(.label,.colname,.sidehead){font-weight:800}
+[data-style=bold] :where(.bignum,.art .big){font-weight:900}
+[data-style=bold] .fig :where(.now){font-weight:900}
+/* flat blocks, a thick edge in the tone colour, never an outline */
+[data-style=bold] :where(.panel,.shot,.numcell,.chip,.term,.side-b){background:var(--tint,var(--surface));border-width:0;border-radius:0}
+[data-style=bold] :where(.node,.port,.leaf){background:var(--surface);border-width:0;border-inline-start:10px solid var(--tone,var(--ink));border-radius:0}
+[data-style=bold] :where(.node.toned){background:var(--tint)}
+[data-style=bold] :where(.block,.layer){border-width:0;border-inline-start:18px solid var(--tone,var(--ink));background:var(--tint,var(--surface))}
+[data-style=bold] .system :where(.part){border-width:12px 0 0;background:var(--tint)}
+[data-style=bold] :where(.part-row){border-width:0;background:var(--surface)}
+[data-style=bold] :where(.row,.row:last-child,.cell2,.fact){border-color:var(--ink);border-top-width:4px}
+[data-style=bold] :where(.row:last-child){border-bottom-width:4px}
+[data-style=bold] .cmp>:where(div),[data-style=bold] .tbl>:where(div){border-top-width:2.5px}
+[data-style=bold] .cmp>:where(.colname){border-top-width:0;border-bottom:5px solid var(--ink)}
+[data-style=bold] .cmp>.colname.pick{background:var(--good);color:var(--bg);border:0;border-radius:0}
+[data-style=bold] .tbl>:where(.th){border-bottom:5px solid var(--ink);color:var(--ink)}
+[data-style=bold] .tbl>.th.pick{background:var(--accent);color:var(--on-accent);border-top:0;border-radius:0}
+[data-style=bold] :where(.disc){border-radius:0;background:var(--tone,var(--ink));color:var(--bg);font-weight:900}
+[data-style=bold] .t-planned>.disc,[data-style=bold] .disc.t-planned{color:var(--plan)}
+[data-style=bold] .art :where(.disc),[data-style=bold] .k-title .stage-art>.art :where(.disc){background:var(--tone);color:var(--bg)}
+[data-style=bold] .k-title :where(.stage-art){border-radius:0;width:420px;height:480px}
+[data-style=bold] .k-title :where(h1){font-size:72px;line-height:1.02}
+[data-style=bold] .k-title :where(.by){border-top:8px solid var(--ink);font-weight:800}
+[data-style=bold] :where(.bubble,.caption,.track,.track i,.face,.shown,.notyet,.hubnode,.ask,.bubble::after){border-radius:0}
+[data-style=bold] .hub :where(.core){border-width:0;background:var(--accent-tint);border-top:14px solid var(--accent)}
+[data-style=bold] .device:where(.browser){border-radius:0;box-shadow:0 0 0 4px var(--ink)}
+[data-style=bold] .browser :where(.media){border-radius:0}
+[data-style=bold] :where(.mark){border-radius:0;border-width:5px}
+[data-style=bold] :where(.ask){font-weight:800}
+[data-style=bold] .wires path{stroke-width:4.5;stroke-linecap:butt;stroke-linejoin:miter}
+[data-style=bold] :where(.bars .fill,.ftrack .fill,.whole i,.job,code){border-radius:0}
