@@ -35,6 +35,12 @@ def slide(kind, most):
         out += ['by: Name'] + (['role: Job', '![a face](%s)' % PNG] if most else [])
     elif kind == 'image':
         out.append('![a picture](%s)' % PNG)
+    elif kind == 'code':
+        out += (['lines: 2,5-7'] if most else []) + ['```python'] + ['x%d = %d' % (r, r) for r in range(14 if most else 1)] + ['```']
+    elif kind == 'custom':
+        out += ['```svg', '<svg viewBox="0 0 800 300"><text x="400" y="150" text-anchor="middle" font-size="32">Name</text></svg>', '```']
+    elif kind == 'end':
+        out += ['qr: https://example.com/' + 'a' * 190] + ['- Name%d | detail' % r for r in range(4)] if most else []
     elif kind == 'split':
         out += ['art: clock:25 min'] if not most else ['![a picture](%s)' % PNG]
         out += ['- Point %d' % r for r in range(n)]
@@ -163,8 +169,48 @@ x: a | b | c
     ('@matrix\nacross: a | b\nup: c | d\n- A | x=1 y=2\n- B | x=1 y=200\n- C | x=1 y=2', 'each 0 to 100'),
     ('@tree\n- A\n  - B\n    - C\n      - D', '3 levels'),
     ('@table\ncolumns: A | B\n- x | 1 | 2\n- y | 1', 'this row has 3 cells'),
+    ('@code', 'needs a ``` block'),
+    ('@code\n```\na\n```\n```\nb\n```', 'one ``` block'),
+    ('@code\n```\n' + 'a\n' * 15 + '```', '14 lines at most'),
+    ('@code\nlines: 2-4\n```\na\nb\n```', 'inside 1-2'),
+    ('@custom', 'needs a ``` block'),
 ])
 def test_wrong_data_is_refused(lines, message):
     with pytest.raises(deck.Problem) as exc:
         deck.parse('# This title says what the slide shows\n' + lines + '\n')
     assert message in str(exc.value)
+
+
+def test_custom_markup_cannot_run_or_restyle_the_deck_and_long_code_is_reported(tmp_path):
+    if not chrome.find_browser():
+        pytest.skip('no Chrome or Edge')
+    text = """# The drawing cannot touch the other slides
+@custom
+```html
+<style>h2, :root, body .x { color: rgb(255, 0, 0) !important } @keyframes enter { to { opacity: 0 } }
+@media screen { * { letter-spacing: 9px } } b { animation: enter 1s }</style>
+<script>window.hit = 1</script><img src="nope.png" alt="x" onerror="window.hit = 2">
+<svg onload="window.hit = 3"><a href=" JavaScript:window.hit=4"><text y="20">go</text></a></svg>
+<b>Drawing</b>
+```
+# The long line is reported and never cut
+@code
+```
+%s
+```
+""" % ('value = ' + 'a_long_name + ' * 12)
+    page, _ = deck.render(text, tmp_path)
+    out = tmp_path / 'd.html'
+    out.write_text(page, encoding='utf-8', newline='\n')
+    with chrome.Browser(timeout=30) as br:
+        tab = br.tab(1280, 720)
+        tab.goto(out.as_uri() + '?still')
+        tab.eval('DECK.ready')
+        assert tab.eval('window.hit || 0') == 0
+        assert tab.eval('document.querySelectorAll(".custom script, .custom [onerror], .custom [onload], .custom [href]").length') == 0
+        colour, spacing = tab.eval('(s => [s.color, s.letterSpacing])(getComputedStyle(document.querySelectorAll("h2")[1]))')
+        assert colour != 'rgb(255, 0, 0)' and spacing != '9px'
+        css = tab.eval('document.querySelector(".custom style").textContent')
+        assert '@keyframes datacustom1-enter' in css and 'animation: 1s ease 0s 1 normal none running datacustom1-enter' in css
+        found = tab.eval('DECK.check()')
+    assert [p for p in found if p["n"] == 2 and "runs off the slide" in p["msg"]], found

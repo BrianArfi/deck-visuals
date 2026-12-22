@@ -215,7 +215,7 @@ rows: Sorts by dock | Finds the owner | Keeps history
 ### @system
 parts joined by arrows, with an optional terminal panel (a ``` block, at most 7 lines). `-` 2 to 5 part | detail. `icon=` a name from the icon list. `via=` a short word on the arrow to the next part.
 
-```
+~~~
 - Phone | records 60 s | icon=mic via=audio
 - Relay server | makes the list | icon=list-checks via=list
 - Lead tablet | confirms it | icon=check
@@ -223,7 +223,7 @@ parts joined by arrows, with an optional terminal panel (a ``` block, at most 7 
 relay send --site 4 --shift night
 7 issues, 6 with an owner
 ```
-```
+~~~
 
 ### @matrix
 points placed on two axes, one of them marked. `-` 3 to 8 point | detail. `across:` the two ends of the horizontal axis: left | right (required). `up:` the two ends of the vertical axis: low | high (required). `mark:` the name of the point to mark. `x=` 0 to 100, left to right. `y=` 0 to 100, low to high.
@@ -307,3 +307,38 @@ art: clock:25 min
 - Two docks wait | until the reading ends
 - Nobody owns the list
 ```
+
+### @code
+a few lines of code or a terminal, with the lines that matter lit. ``` block. `lines:` lines to light, like 2-4 or 2,5-7; the others dim.
+
+~~~
+lines: 2-3
+```python
+def handover(notes):
+    issues = [n for n in notes if n.open]
+    return sorted(issues, key=lambda n: n.owner or "")
+```
+~~~
+
+### @end
+the last slide: what you ask for, how to reach you, a QR code. `-` 0 to 4 contact line | detail. `qr:` a link drawn as a QR code, at most 213 bytes. `icon=` a name from the icon list.
+
+```
+- Join the pilot | two docks, four weeks | icon=check
+- hello@example.com | replies in one day
+qr: https://example.com/pilot
+```
+
+### @custom
+your own SVG or HTML for the one drawing no other scene covers. ``` block.
+
+~~~
+```svg
+<svg viewBox="0 0 1000 400">
+  <circle cx="300" cy="200" r="150" fill="none" stroke="var(--mute)" stroke-width="6"/>
+  <circle cx="700" cy="200" r="150" fill="none" stroke="var(--accent)" stroke-width="6"/>
+  <text x="300" y="210" text-anchor="middle" font-size="34">Day shift</text>
+  <text x="700" y="210" text-anchor="middle" font-size="34">Night shift</text>
+</svg>
+```
+~~~

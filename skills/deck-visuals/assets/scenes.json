@@ -116,6 +116,9 @@
     "example": "![A shift lead at dock 3](dock.jpg)\nDock 3 at shift change"},
   "split": {"use": "a few words on one side, a picture or drawing on the other", "items": [0, 4, "point | detail"],
     "opts": {"art": "see art values, when there is no image"}, "attrs": {"icon": "a name from the icon list"},
-    "example": "art: clock:25 min\n- One lead reads for 25 minutes | every shift\n- Two docks wait | until the reading ends\n- Nobody owns the list"}
-}
+    "example": "art: clock:25 min\n- One lead reads for 25 minutes | every shift\n- Two docks wait | until the reading ends\n- Nobody owns the list"},
+    "code": {"use": "a few lines of code or a terminal, with the lines that matter lit", "items": [0, 0, ""], "opts": {"lines": "lines to light, like 2-4 or 2,5-7; the others dim"}, "need": ["code"], "example": "lines: 2-3\n```python\ndef handover(notes):\n    issues = [n for n in notes if n.open]\n    return sorted(issues, key=lambda n: n.owner or \"\")\n```"},
+    "end": {"use": "the last slide: what you ask for, how to reach you, a QR code", "items": [0, 4, "contact line | detail"], "opts": {"qr": "a link drawn as a QR code, at most 213 bytes"}, "attrs": {"icon": "a name from the icon list"}, "example": "- Join the pilot | two docks, four weeks | icon=check\n- hello@example.com | replies in one day\nqr: https://example.com/pilot"},
+    "custom": {"use": "your own SVG or HTML for the one drawing no other scene covers", "items": [0, 0, ""], "need": ["code"], "example": "```svg\n<svg viewBox=\"0 0 1000 400\">\n  <circle cx=\"300\" cy=\"200\" r=\"150\" fill=\"none\" stroke=\"var(--mute)\" stroke-width=\"6\"/>\n  <circle cx=\"700\" cy=\"200\" r=\"150\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"6\"/>\n  <text x=\"300\" y=\"210\" text-anchor=\"middle\" font-size=\"34\">Day shift</text>\n  <text x=\"700\" y=\"210\" text-anchor=\"middle\" font-size=\"34\">Night shift</text>\n</svg>\n```"}
+  }
 }

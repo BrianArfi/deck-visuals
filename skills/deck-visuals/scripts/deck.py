@@ -30,6 +30,9 @@ MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif'
         '.svg': 'image/svg+xml', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm'}
 
 
+QR_BYTES = 213  # versions 1 to 10, error level M
+
+
 class Problem(Exception):
     """Bad input. The message has the line and the fix."""
 
@@ -127,6 +130,17 @@ def scene_rules(n, b):
              '@system takes one ``` block of at most 7 lines')
     elif kind == 'hub' and len([x for x in opts.get('rows', '').split('|') if x.strip()]) > 4:
         out.append('%s: rows: at most 4, split by |' % here)
+    elif kind in ('code', 'custom') and b['code']:
+        if need(len(b['code']) == 1, b['code'][-1]['line'], '@%s takes one ``` block, this is number %d: move it to its own slide' % (kind, len(b['code']))) and kind == 'code':
+            code = b['code'][0]
+            count = len(code['text'].split('\n'))
+            need(count <= 14, code['line'], '@code shows 14 lines at most, this block has %d: cut it or use two slides' % count)
+            for part in opts.get('lines', '').split(',') if opts.get('lines') else []:
+                m = re.match(r'^\s*(\d+)(?:\s*-\s*(\d+))?\s*$', part)
+                first, to = (int(m.group(1)), int(m.group(2) or m.group(1))) if m else (0, 0)
+                need(1 <= first <= to <= count, b['line'], 'lines: "%s" is not a line or range inside 1-%d, like 2-4' % (part.strip(), count))
+    elif kind == 'end' and len(opts.get('qr', '').encode('utf-8')) > QR_BYTES:
+        out.append('%s: qr: is %d bytes, the code holds %d at most: use a shorter link' % (here, len(opts['qr'].encode('utf-8')), QR_BYTES))
     elif kind == 'split':
         need(b['images'] or opts.get('art'), b['line'], '@split needs a picture line ![what it shows](file.png) or "art: ..."')
     elif kind == 'agenda' and opts.get('now') and not named(items, opts['now']):

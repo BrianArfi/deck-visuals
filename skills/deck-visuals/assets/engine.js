@@ -177,6 +177,156 @@ function wires(box) {
   };
 }
 
+/* ---------------------------------------------------------------- QR code
+   Byte mode, error level M, versions 1 to 10 (213 bytes at most). No network. */
+const QR_M = [[10, 1], [16, 1], [26, 1], [18, 2], [24, 2], [16, 4], [18, 4], [22, 4], [22, 5], [26, 5]];  // check bytes, blocks
+const QR_ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+const QR_MASKS = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3,
+  (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2, (x, y) => x * y % 2 + x * y % 3,
+  (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+function gfMul(a, b) {
+  let z = 0;
+  for (let i = 7; i >= 0; i--) z = (z << 1) ^ ((z >>> 7) * 0x11d) ^ (((b >>> i) & 1) * a);
+  return z;
+}
+function qrCheckBytes(data, n) {
+  const gen = new Array(n).fill(0);
+  gen[n - 1] = 1;
+  for (let i = 0, root = 1; i < n; i++, root = gfMul(root, 2))
+    for (let j = 0; j < n; j++) gen[j] = gfMul(gen[j], root) ^ (j + 1 < n ? gen[j + 1] : 0);
+  const rem = new Array(n).fill(0);
+  for (const byte of data) {
+    const f = byte ^ rem.shift();
+    rem.push(0);
+    gen.forEach((g, i) => { rem[i] ^= gfMul(g, f); });
+  }
+  return rem;
+}
+function qrPenalty(m) {
+  const size = m.length;
+  let score = 0, dark = 0;
+  for (const rows of [m, m[0].map((_, x) => m.map(r => r[x]))]) {
+    for (const row of rows) {
+      const line = row.join('');
+      for (const run of line.match(/0{5,}|1{5,}/g) || []) score += run.length - 2;
+      const wide = '0000' + line + '0000';   // a finder look-alike with 4 light modules on one side counts once
+      for (let at = wide.indexOf('1011101'), next; at >= 0; at = wide.indexOf('1011101', next)) {
+        const counts = wide.slice(at - 4, at) === '0000' || wide.substr(at + 7, 4) === '0000';
+        if (counts) score += 40;
+        next = at + (counts ? 7 : 4);
+      }
+    }
+  }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    dark += m[y][x];
+    if (x && y && m[y][x] === m[y][x - 1] && m[y][x] === m[y - 1][x] && m[y][x] === m[y - 1][x - 1]) score += 3;
+  }
+  return score + 10 * (Math.ceil(Math.abs(dark * 20 - size * size * 10) / (size * size)) - 1);
+}
+/* -> rows of 0 and 1 (1 = dark), without the quiet zone; null when the text is too long */
+function qrMatrix(text, forced) {
+  const bytes = new TextEncoder().encode(text);
+  const total = v => {   // all codewords of a version
+    let n = (16 * v + 128) * v + 64;
+    if (v >= 2) { const a = Math.floor(v / 7) + 2; n -= (25 * a - 10) * a - 55; }
+    if (v >= 7) n -= 36;
+    return Math.floor(n / 8);
+  };
+  let ver = 0, room = 0;
+  while (++ver <= 10) {
+    room = total(ver) - QR_M[ver - 1][0] * QR_M[ver - 1][1];
+    if (4 + (ver < 10 ? 8 : 16) + bytes.length * 8 <= room * 8) break;
+  }
+  if (ver > 10) return null;
+  const bits = [];
+  const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4);
+  put(bytes.length, ver < 10 ? 8 : 16);
+  bytes.forEach(b => put(b, 8));
+  put(0, Math.min(4, room * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let pad = 0xec; data.length < room; pad ^= 0xec ^ 0x11) data.push(pad);
+  const [ecc, count] = QR_M[ver - 1], short = count - total(ver) % count, len = Math.floor(room / count);
+  const blocks = [], checks = [];
+  for (let i = 0, at = 0; i < count; i++) {
+    const block = data.slice(at, at += len + (i < short ? 0 : 1));
+    blocks.push(block);
+    checks.push(qrCheckBytes(block, ecc));
+  }
+  const words = [];
+  for (let i = 0; i <= len; i++) blocks.forEach(b => { if (i < b.length) words.push(b[i]); });
+  for (let i = 0; i < ecc; i++) checks.forEach(c => words.push(c[i]));
+
+  const size = ver * 4 + 17;
+  const m = Array.from({length: size}, () => new Array(size).fill(0));
+  const fixed = Array.from({length: size}, () => new Array(size).fill(false));
+  const set = (x, y, dark) => { m[y][x] = dark ? 1 : 0; fixed[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]])
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const far = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, far !== 2 && far !== 4);
+    }
+  const spots = QR_ALIGN[ver - 1], last = spots.length - 1;
+  spots.forEach((cx, i) => spots.forEach((cy, j) => {
+    if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) return;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+      set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }));
+  const bch = (v, poly, n) => { let r = v; for (let i = 0; i < n; i++) r = (r << 1) ^ ((r >>> (n - 1)) * poly); return (v << n) | r; };
+  const format = mask => {
+    const f = bch(mask, 0x537, 10) ^ 0x5412, bit = i => (f >>> i) & 1;   // level M is 00
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+    set(8, size - 8, 1);
+  };
+  format(0);
+  if (ver >= 7) {
+    const v = bch(ver, 0x1f25, 12);
+    for (let i = 0; i < 18; i++) {
+      const a = size - 11 + i % 3, b = Math.floor(i / 3);
+      set(a, b, (v >>> i) & 1); set(b, a, (v >>> i) & 1);
+    }
+  }
+  let k = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let step = 0; step < size; step++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - step : step;
+      if (!fixed[y][x] && k < words.length * 8) { m[y][x] = (words[k >>> 3] >>> (7 - (k & 7))) & 1; k++; }
+    }
+  }
+  const flip = mask => {
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+      if (!fixed[y][x] && QR_MASKS[mask](x, y) === 0) m[y][x] ^= 1;
+  };
+  let best = forced;
+  if (best == null) {
+    let low = Infinity;
+    for (let mask = 0; mask < 8; mask++) {
+      flip(mask); format(mask);
+      const score = qrPenalty(m);
+      if (score < low) { low = score; best = mask; }
+      flip(mask);
+    }
+  }
+  flip(best); format(best);
+  return m;
+}
+/* dark on white in every theme, with a quiet zone of 4 modules */
+function qrSvg(text) {
+  const m = qrMatrix(text) || [[0]], n = m.length + 8;
+  let d = '';
+  m.forEach((row, y) => row.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; }));
+  return s('svg', {class: 'qr', viewBox: `0 0 ${n} ${n}`, 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': 'QR code: ' + text},
+    s('rect', {width: n, height: n, fill: '#fff'}), s('path', {d, fill: '#000'}));
+}
+
 /* ---------------------------------------------------------------- scenes
    SCENES.name(slide data, body element) draws. It may return a function that
    runs after the text is fitted (to place lines), or {before, after}, where
@@ -1031,6 +1181,109 @@ SCENES.split = function (d, el) {
   el.append(h('div', 'split', words, reveal(shown, 1)));
 };
 
+SCENES.code = function (d, el) {
+  const code = d.code[0];
+  const lit = new Set();
+  String(d.opts.lines || '').split(',').forEach(part => {
+    const [a, b] = part.split('-').map(Number);
+    for (let i = a; a && i <= (b || a); i++) lit.add(i);
+  });
+  const panel = codePanel(code, 'code', lit.size ? lit : null);
+  const n = code.text.split('\n').length;
+  panel.classList.add(n <= 7 ? 'few' : n <= 10 ? 'some' : 'many');
+  el.append(reveal(panel, 0));
+};
+
+SCENES.end = function (d, el) {
+  const lead = h('div', 'lead');
+  if (d.opts.tag) lead.append(txt('div', 'tag', d.opts.tag));
+  lead.append(txt('h2', '', d.title, 40));
+  if (d.text.length) lead.append(txt('p', 'sub', d.text.join(' '), 20));
+  if (d.items.length) {
+    const list = h('div', 'contacts');
+    d.items.forEach((it, i) => {
+      const row = h('div', 'contact ' + tclass(tone(it, 'accent')), iconOf(it) ? icon(iconOf(it)) : h('i'));
+      const words = h('div', 't', txt('div', 'label', it.text, 24, 'enlabel'));
+      if (it.detail) words.append(txt('div', 'detail', it.detail, 18, 'endetail'));
+      row.append(words);
+      list.append(reveal(row, i));
+    });
+    lead.append(list);
+  }
+  el.append(lead);
+  if (d.opts.qr) {
+    let shown = d.opts.qr.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (shown.length > 34) shown = shown.slice(0, 31) + '...';
+    el.append(reveal(h('figure', 'qrbox', qrSvg(d.opts.qr), txt('figcaption', '', shown, 18)), d.items.length));
+  }
+};
+SCENES.end.bare = true;
+
+/* ---------------- custom: the only place where deck text becomes markup */
+let customs = 0;
+function scopeCss(css, scope) {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  const names = [];
+  const collect = rules => [...rules].forEach(r => {
+    if (r instanceof CSSKeyframesRule) names.push(r.name);
+    else if (r.cssRules) collect(r.cssRules);
+  });
+  collect(sheet.cssRules);
+  const tag = scope.replace(/\W+/g, '');
+  const renamed = text => names.reduce((t, n) => t.replace(/(animation(?:-name)?\s*:[^;}]*)/g,
+    decl => decl.replace(new RegExp('(^|[\\s:,])' + n.replace(/[^\w-]/g, '\\$&') + '(?![\\w-])', 'g'), '$1' + tag + '-' + n)), text);
+  const split = sel => {
+    const out = [];
+    let depth = 0, at = 0, quote = '';
+    for (let i = 0; i < sel.length; i++) {
+      const c = sel[i];
+      if (c === '\\') i++;
+      else if (quote) { if (c === quote) quote = ''; }
+      else if (c === '"' || c === "'") quote = c;
+      else if (c === '(' || c === '[') depth++;
+      else if (c === ')' || c === ']') depth--;
+      else if (c === ',' && !depth) { out.push(sel.slice(at, i)); at = i + 1; }
+    }
+    return out.concat(sel.slice(at)).map(x => x.trim());
+  };
+  const prefix = one => /^(:root|html|body)(?![\w-])/.test(one)
+    ? one.replace(/^((:root|html|body)(?![\w-])\s*)+/, scope + ' ').trim() : scope + ' ' + one;
+  /* style rules, @media, @supports and @keyframes; everything else could reach the deck and is dropped */
+  const walk = rules => [...rules].map(r => {
+    if (r instanceof CSSStyleRule) {
+      const body = r.cssText.slice(r.cssText.indexOf('{', r.selectorText.length));
+      return split(r.selectorText).map(prefix).join(',') + renamed(body);
+    }
+    if (r instanceof CSSKeyframesRule) return r.cssText.replace(/^@keyframes\s+[^\s{]+/, '@keyframes ' + tag + '-' + r.name);
+    if (r instanceof CSSMediaRule) return '@media ' + r.conditionText + '{' + walk(r.cssRules) + '}';
+    if (r instanceof CSSSupportsRule) return '@supports ' + r.conditionText + '{' + walk(r.cssRules) + '}';
+    return '';
+  }).join('\n');
+  return walk(sheet.cssRules);
+}
+function safeMarkup(source, scope) {
+  const tpl = document.createElement('template');   // inert: nothing in it runs or loads
+  tpl.innerHTML = source;
+  tpl.content.querySelectorAll('script,iframe,frame,object,embed,link,meta,base,template,noscript,portal').forEach(e => e.remove());
+  tpl.content.querySelectorAll('*').forEach(e => {
+    if (/^(animate|set)$/i.test(e.localName) && /href|^on/i.test(e.getAttribute('attributeName') || '')) return e.remove();
+    [...e.attributes].forEach(a => {
+      const value = a.value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+      if (/^on/i.test(a.localName) || a.localName === 'srcdoc' || /^(javascript|vbscript|data:text\/html)/.test(value))
+        e.removeAttributeNode(a);
+    });
+  });
+  tpl.content.querySelectorAll('style').forEach(st => { st.textContent = scopeCss(st.textContent, scope); });
+  return tpl.content;
+}
+SCENES.custom = function (d, el) {
+  const id = String(++customs), box = h('div', 'drawing');
+  box.dataset.custom = id;
+  box.append(safeMarkup(d.code[0].text, '[data-custom="' + id + '"]'));
+  el.append(reveal(h('div', 'custom', box), 0));
+};
+
 /* ---------------------------------------------------------------- building the slides */
 
 const deck = document.getElementById('deck');
@@ -1162,10 +1415,11 @@ function check(opts) {
     const area = slide.querySelector('.body').getBoundingClientRect();
     for (const t of items) {
       const cs = getComputedStyle(t.el);
-      const c = rgba(cs.color), bg = backdrop(t.el, slide), ratio = ratioOf(over(c, bg), bg);
+      const art = t.el instanceof SVGElement && t.el.closest('.custom') && t.el.getScreenCTM && t.el.getScreenCTM();
+      const c = rgba(art ? cs.fill : cs.color), bg = backdrop(t.el, slide), ratio = ratioOf(over(c, bg), bg);
       if (ratio < 4.45) say(`${short(t.text)} has contrast ${ratio.toFixed(1)} to 1 in the ${theme} theme, use a darker or lighter accent`, 'contrast' + theme + t.text);
       if (only) continue;
-      const src = t.el.closest('.src'), px = parseFloat(cs.fontSize);
+      const src = t.el.closest('.src'), px = parseFloat(cs.fontSize) * (art ? Math.hypot(art.a, art.b) / k : 1);
       if (px < (src ? 16 : 18) - .01) say(`${short(t.text)} is ${Math.round(px)} px, the smallest readable size is ${src ? 16 : 18}`, 'small' + t.text);
       const box = t.el.getBoundingClientRect(), clipped = src && cs.textOverflow === 'ellipsis';
       for (const r of t.rects) {
@@ -1344,7 +1598,7 @@ async function start() {
 }
 
 window.DECK = {
-  data: DATA, slides, cells, go, mode, check,
+  data: DATA, slides, cells, go, mode, check, qr: qrMatrix,
   get cur() { return cur; },
   onchange: f => listeners.push(f)
 };
