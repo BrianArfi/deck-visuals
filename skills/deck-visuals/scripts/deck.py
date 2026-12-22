@@ -24,7 +24,7 @@ VERSION = '2.0.0'
 ASSETS = Path(__file__).resolve().parent.parent / 'assets'
 REFERENCE = ASSETS.parent / 'references' / 'scenes.md'
 TONES = ('bad', 'accent', 'good', 'planned', 'mute')
-STYLES = ('clean',)
+STYLES = ('clean', 'ink', 'bold', 'soft', 'terminal', 'blueprint')
 ART = ('icon', 'clock', 'dots', 'crowd', 'bubble', 'list', 'bar', 'number', 'doc', 'phone', 'window', 'voice')
 MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
         '.svg': 'image/svg+xml', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm'}
@@ -270,6 +270,8 @@ def render(text, base):
     """(html, doc) for the source text; media paths are relative to base."""
     doc = parse(text)
     meta = doc['meta']
+    if meta.get('style') == 'terminal':
+        meta.setdefault('theme', 'dark')
     media, slides = {}, []
     for b in doc['blocks']:
         images = []
@@ -497,7 +499,8 @@ def new(a):
     if out.exists():
         raise Problem('%s exists. Name another file with -o.' % out)
     kinds = catalog()['kinds']
-    parts = ['---\ntitle: My deck\nminutes: 10\n---\n<!-- One "# Title" per slide. The titles alone should tell the story.\n'
+    style = 'style: %s\n' % a.style if a.style else ''
+    parts = ['---\ntitle: My deck\nminutes: 10\n' + style + '---\n<!-- One "# Title" per slide. The titles alone should tell the story.\n'
              '     Replace every example with your own facts. Fields: deck.py scenes <name> -->\n']
     for kind, title in STORIES[a.story]:
         example = [line for line in kinds[kind]['example'].split('\n')
@@ -552,6 +555,7 @@ def main(argv=None):
     p.set_defaults(run=check)
     p = sub.add_parser('new', help='start a deck.md with a story')
     p.add_argument('--for', dest='story', choices=sorted(STORIES), default='pitch')
+    p.add_argument('--style', choices=STYLES)
     p.add_argument('-o', '--out')
     p.set_defaults(run=new)
     p = sub.add_parser('scenes', help='list scenes and their fields')

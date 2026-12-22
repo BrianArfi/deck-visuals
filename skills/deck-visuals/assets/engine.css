@@ -14,9 +14,10 @@
   --bg:#13151a; --surface:#1c1f27; --ink:#eef0f4; --mute:#a9aebc; --line:#333845;
   --accent:#86a9ff; --bad:#f4918c; --good:#56cfa6; --plan:#eeb05c; --on-accent:#0d1220;
 }
-/* a custom accent is lightened in the dark theme so that it stays readable */
-:root[data-accent]{--accent:var(--user-accent)}
-:root[data-accent][data-theme=dark]{--accent:color-mix(in srgb,var(--user-accent) 55%,#ffffff)}
+/* a custom accent is lightened in the dark theme so that it stays readable.
+   The repeated :root makes it win over the colours of every style. */
+:root:root:root[data-accent]{--accent:var(--user-accent)}
+:root:root:root[data-accent][data-theme=dark]{--accent:color-mix(in srgb,var(--user-accent) var(--lift,55%),#ffffff)}
 
 :root,.slide{--accent-tint:color-mix(in srgb,var(--accent) 10%,var(--bg));
   --bad-tint:color-mix(in srgb,var(--bad) 9%,var(--bg));
@@ -684,3 +685,261 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 .custom{flex:1;min-height:0;width:100%;overflow:hidden;contain:layout paint;position:relative}
 .custom .drawing{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1.4}
 .custom .drawing>svg{width:100%;height:100%;min-height:0;fill:currentColor}
+/* ================ styles ================
+   "[data-style=x] :where(.a)" is as weak as ".a": it replaces the base look of a box,
+   but never a state rule with two classes (planned, picked, current). */
+
+/* ---- ink: a printed quarterly review */
+:root[data-style=ink]{
+  --bg:#f8f4ea; --surface:#fdfbf5; --ink:#231f1a; --mute:#62594c; --line:#c9bda6;
+  --accent:#24507a; --bad:#962d22; --good:#2b653b; --plan:#80510a; --on-accent:#fbf8f0;
+  --font:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","P052","Noto Serif","DejaVu Serif",Georgia,serif;
+  --title-weight:400; --title-space:-.008em; --radius:0px;
+}
+:root[data-style=ink][data-theme=dark]{
+  --bg:#1a1713; --surface:#231f19; --ink:#eee7d9; --mute:#b5aa95; --line:#4c4437;
+  --accent:#97bcde; --bad:#e99489; --good:#93c99b; --plan:#e2ae62; --on-accent:#17130e;
+}
+[data-style=ink] :where(.head){border-bottom:3px double var(--line);min-height:100px}
+[data-style=ink] :where(.foot){border-top:1px solid var(--line);height:48px;margin-bottom:8px;font-style:italic}
+[data-style=ink] :where(h2){font-size:44px;line-height:1.14}
+[data-style=ink] .k-title :where(h1){font-size:80px}
+[data-style=ink] .k-statement :where(h1){font-size:68px}
+[data-style=ink] :where(.tag){font-variant-caps:all-small-caps;text-transform:none;font-size:23px;font-weight:700;letter-spacing:.1em;margin-bottom:6px}
+[data-style=ink] :where(.sidehead,.unitname,.term .lang){font-variant-caps:all-small-caps;text-transform:none;font-size:23px}
+[data-style=ink] :where(.bignum,.art .big){font-weight:400}
+[data-style=ink] .fig :where(.now,.was){font-weight:400}
+[data-style=ink] .fact :where(.value){font-weight:400}
+[data-style=ink] .part :where(.val){font-weight:400}
+/* boxes become ruled columns: a rule above, a hairline below, no fill */
+[data-style=ink] :where(.panel,.shot,.numcell,.term){background:transparent;border-top:2px solid var(--tone,var(--ink));border-bottom:1px solid var(--line)}
+[data-style=ink] :where(.node,.port,.leaf,.chip){background:var(--bg);border-width:1px;border-radius:0}
+[data-style=ink] :where(.node,.port,.leaf){border-top-width:3px}
+[data-style=ink] :where(.node:not(.toned),.port){border-color:var(--ink)}
+[data-style=ink] :where(.block,.layer){background:transparent;border-width:0;border-top:1px solid var(--tone,var(--ink));border-inline-start:8px solid var(--tone,var(--line))}
+[data-style=ink] .system :where(.part){border-width:1px;border-top-width:3px;background:var(--bg)}
+[data-style=ink] :where(.part-row){border-width:0 0 1px}
+[data-style=ink] :where(.side-b){border-width:1px 0 0;border-top-color:var(--ink);padding-inline:8px}
+[data-style=ink] :where(.side-a){background:transparent;border-top:4px double var(--good);padding-inline:8px}
+[data-style=ink] :where(.disc){background:transparent;border:1px solid var(--tone,var(--ink));font-weight:400}
+[data-style=ink] .art :where(.disc),[data-style=ink] .k-title .stage-art>.art :where(.disc){background:transparent;border:1px solid var(--tone)}
+[data-style=ink] .k-title :where(.stage-art){background:transparent;border:1px solid var(--line);box-shadow:inset 0 0 0 14px var(--bg),inset 0 0 0 15px var(--line)}
+[data-style=ink] .k-title :where(.by){border-top:3px double var(--ink);font-style:italic;font-weight:400}
+[data-style=ink] .cmp>:where(.colname){border-bottom:1px solid var(--ink);font-weight:400}
+[data-style=ink] .cmp>.colname.pick{border-radius:0;border-top:5px double var(--good)}
+[data-style=ink] :where(.bubble,.caption,.track,.track i,.face,.shown){border-radius:0}
+[data-style=ink] :where(.bubble){border-width:1px}
+[data-style=ink] :where(.notyet){border-radius:0}
+[data-style=ink] .device:where(.browser){border-radius:0;box-shadow:0 0 0 1px var(--ink),8px 8px 0 -1px var(--line)}
+[data-style=ink] .browser :where(.media){border-radius:0}
+[data-style=ink] :where(.ask){background:transparent;color:var(--accent);border-block:4px double var(--accent);font-style:italic}
+[data-style=ink] :where(.hubnode){border-radius:0}
+[data-style=ink] .wires path{stroke-width:1.25}
+[data-style=ink] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark,code){border-radius:0}
+
+/* ---- bold: heavy type, flat colour blocks */
+:root[data-style=bold]{
+  --bg:#ffffff; --surface:#ecebe6; --ink:#0b0b0d; --mute:#45454d; --line:#0b0b0d;
+  --accent:#1d3ad1; --bad:#b50d1b; --good:#00663a; --plan:#824400; --on-accent:#ffffff;
+  --font:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue","Noto Sans",Arial,sans-serif;
+  --title-weight:900; --title-space:-.028em; --radius:0px;
+}
+:root[data-style=bold][data-theme=dark]{
+  --bg:#0c0c0e; --surface:#222226; --ink:#ffffff; --mute:#c6c6ce; --line:#ffffff;
+  --accent:#93a8ff; --bad:#ff8079; --good:#46d98b; --plan:#ffb53d; --on-accent:#0c0c0e;
+}
+:root[data-style=bold],[data-style=bold] .slide{
+  --accent-tint:color-mix(in srgb,var(--accent) 9%,var(--bg));
+  --bad-tint:color-mix(in srgb,var(--bad) 14%,var(--bg));
+  --good-tint:color-mix(in srgb,var(--good) 16%,var(--bg));
+  --plan-tint:color-mix(in srgb,var(--plan) 14%,var(--bg));
+  --mute-tint:color-mix(in srgb,var(--mute) 13%,var(--bg))}
+[data-style=bold] :where(.in){border-top:18px solid var(--accent);padding-top:30px}
+[data-style=bold] .k-image :where(.in){padding-top:0}
+[data-style=bold] :where(h2){font-size:48px;line-height:1.08}
+[data-style=bold] :where(.foot){font-weight:700}
+[data-style=bold] :where(.tag){display:table;background:var(--accent);color:var(--on-accent);padding:1px 12px;font-weight:800}
+[data-style=bold] .tag:where(.t-bad,.t-good,.t-planned,.t-mute){background:var(--tone);color:var(--bg)}
+[data-style=bold] :where(.label,.colname,.sidehead){font-weight:800}
+[data-style=bold] :where(.bignum,.art .big){font-weight:900}
+[data-style=bold] .fig :where(.now){font-weight:900}
+/* flat blocks, a thick edge in the tone colour, never an outline */
+[data-style=bold] :where(.panel,.shot,.numcell,.chip,.term,.side-b){background:var(--tint,var(--surface));border-width:0;border-radius:0}
+[data-style=bold] :where(.node,.port,.leaf){background:var(--surface);border-width:0;border-inline-start:10px solid var(--tone,var(--ink));border-radius:0}
+[data-style=bold] :where(.node.toned){background:var(--tint)}
+[data-style=bold] :where(.block,.layer){border-width:0;border-inline-start:18px solid var(--tone,var(--ink));background:var(--tint,var(--surface))}
+[data-style=bold] .system :where(.part){border-width:12px 0 0;background:var(--tint)}
+[data-style=bold] :where(.part-row){border-width:0;background:var(--surface)}
+[data-style=bold] :where(.row,.row:last-child,.cell2,.fact){border-color:var(--ink);border-top-width:4px}
+[data-style=bold] :where(.row:last-child){border-bottom-width:4px}
+[data-style=bold] .cmp>:where(div),[data-style=bold] .tbl>:where(div){border-top-width:2.5px}
+[data-style=bold] .cmp>:where(.colname){border-top-width:0;border-bottom:5px solid var(--ink)}
+[data-style=bold] .cmp>.colname.pick{background:var(--good);color:var(--bg);border:0;border-radius:0}
+[data-style=bold] .tbl>:where(.th){border-bottom:5px solid var(--ink);color:var(--ink)}
+[data-style=bold] .tbl>.th.pick{background:var(--accent);color:var(--on-accent);border-top:0;border-radius:0}
+[data-style=bold] :where(.disc){border-radius:0;background:var(--tone,var(--ink));color:var(--bg);font-weight:900}
+[data-style=bold] .t-planned>.disc,[data-style=bold] .disc.t-planned{color:var(--plan)}
+[data-style=bold] .art :where(.disc),[data-style=bold] .k-title .stage-art>.art :where(.disc){background:var(--tone);color:var(--bg)}
+[data-style=bold] .k-title :where(.stage-art){border-radius:0;width:420px;height:480px}
+[data-style=bold] .k-title :where(h1){font-size:72px;line-height:1.02}
+[data-style=bold] .k-title :where(.by){border-top:8px solid var(--ink);font-weight:800}
+[data-style=bold] :where(.bubble,.caption,.track,.track i,.face,.shown,.notyet,.hubnode,.ask,.bubble::after){border-radius:0}
+[data-style=bold] .hub :where(.core){border-width:0;background:var(--accent-tint);border-top:14px solid var(--accent)}
+[data-style=bold] .device:where(.browser){border-radius:0;box-shadow:0 0 0 4px var(--ink)}
+[data-style=bold] .browser :where(.media){border-radius:0}
+[data-style=bold] :where(.mark){border-radius:0;border-width:5px}
+[data-style=bold] :where(.ask){font-weight:800}
+[data-style=bold] .wires path{stroke-width:4.5;stroke-linecap:butt;stroke-linejoin:miter}
+[data-style=bold] :where(.bars .fill,.ftrack .fill,.whole i,.job,code){border-radius:0}
+
+/* ---- soft: rounded pastel surfaces */
+:root[data-style=soft]{
+  --bg:#f6f3fc; --surface:#ffffff; --ink:#2a2542; --mute:#585270; --line:#ddd6f0;
+  --accent:#5941c2; --bad:#a82c4c; --good:#0f6a54; --plan:#85500c; --on-accent:#ffffff;
+  --font:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI Variable Text","Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --title-weight:700; --title-space:-.012em; --radius:30px;
+}
+:root[data-style=soft][data-theme=dark]{
+  --bg:#1d1a2e; --surface:#2b2744; --ink:#f2effc; --mute:#bdb7d6; --line:#423d63;
+  --accent:#b8a9ff; --bad:#ff9fb2; --good:#82dcbc; --plan:#f2c078; --on-accent:#1d1a2e;
+}
+:root[data-style=soft],[data-style=soft] .slide{
+  --accent-tint:color-mix(in srgb,var(--accent) 8%,var(--surface));
+  --bad-tint:color-mix(in srgb,var(--bad) 11%,var(--bg));
+  --good-tint:color-mix(in srgb,var(--good) 13%,var(--bg));
+  --plan-tint:color-mix(in srgb,var(--plan) 11%,var(--bg))}
+[data-style=soft] :where(.slide){background-image:
+  radial-gradient(circle 340px at 1270px -30px,color-mix(in srgb,var(--accent) 17%,transparent) 98%,transparent),
+  radial-gradient(circle 190px at -20px 735px,color-mix(in srgb,var(--good) 14%,transparent) 98%,transparent)}
+[data-style=soft] :where(.tag){display:table;background:var(--accent-tint);border-radius:999px;padding:2px 16px;letter-spacing:.05em}
+[data-style=soft] .tag:where(.t-bad,.t-good,.t-planned,.t-mute){background:var(--tint)}
+/* every item is its own rounded pill or card, lifted a little, with no rules between */
+[data-style=soft] :where(.row,.row:last-child){border:0;background:var(--surface);border-radius:var(--radius);padding:10px 24px;margin:6px 0;
+  box-shadow:0 10px 26px -18px rgba(60,40,140,.55)}
+[data-style=soft] :where(.rows){margin-bottom:-6px}
+[data-style=soft] :where(.cell2){border:0;background:var(--surface);border-radius:var(--radius);padding:18px 24px;margin:7px 0}
+[data-style=soft] :where(.cols2){column-gap:28px}
+[data-style=soft] :where(.fact,.fact:first-child){border:0;background:var(--surface);border-radius:22px;padding:16px 22px}
+[data-style=soft] :where(.cmp,.tbl){background:var(--surface);border-radius:var(--radius);padding:8px 18px 14px;box-shadow:0 16px 40px -28px rgba(60,40,140,.6)}
+[data-style=soft] :where(.li){border-top-width:0}
+[data-style=soft] :where(.side-b){border:0;background:var(--surface)}
+[data-style=soft] :where(.panel,.shot,.numcell){border-radius:44px}
+[data-style=soft] :where(.node,.port,.leaf,.chip,.part-row,.term){border-width:0;box-shadow:0 10px 24px -16px rgba(60,40,140,.55)}
+[data-style=soft] :where(.node){border-radius:32px}
+[data-style=soft] :where(.node.toned){background:var(--tint)}
+[data-style=soft] :where(.port,.part-row){border-radius:999px;padding-inline:28px}
+[data-style=soft] :where(.leaf){border-radius:22px;background:var(--tint,var(--surface))}
+[data-style=soft] :where(.block,.layer){border-width:0;border-radius:999px;padding-inline:44px}
+[data-style=soft] :where(.layer.plain){background:var(--surface)}
+[data-style=soft] .system :where(.part){border-width:0;background:var(--tint);border-radius:36px}
+[data-style=soft] :where(.disc){border-radius:38%}
+[data-style=soft] .k-title :where(.stage-art){border-radius:44% 56% 52% 48%/52% 46% 54% 48%}
+[data-style=soft] .k-title :where(.by){border-top:0;background:var(--surface);border-radius:999px;padding:10px 26px}
+[data-style=soft] .cmp>.colname.pick{border-top:0;border-radius:24px 24px 0 0}
+[data-style=soft] .tbl>.th.pick{border-top:0;border-radius:24px 24px 0 0}
+[data-style=soft] :where(.track,.track i){border-radius:999px}
+[data-style=soft] :where(.face,.shown,.caption,.ask){border-radius:36px}
+[data-style=soft] :where(.ask){border-radius:999px}
+[data-style=soft] .wires path{stroke-width:4;stroke-linecap:round}
+[data-style=soft] :where(.bars .fill,.ftrack .fill,.job){border-radius:18px}
+[data-style=soft] :where(.whole i){border-radius:22px}
+
+/* ---- terminal: monospace, thin lines; light = a printed listing on green-bar paper.
+   The thin green is decoration only; the accent is cyan so that green still means good. */
+:root[data-style=terminal]{
+  --bg:#ffffff; --surface:#ffffff; --ink:#131a15; --mute:#47554c; --line:#b7c6bc; --trim:#2b6b45; --bar:#f1f7f2;
+  --accent:#095a92; --bad:#a5242a; --good:#0d6a37; --plan:#805000; --on-accent:#ffffff;
+  --mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,"DejaVu Sans Mono","Liberation Mono",monospace;
+  --title-font:var(--mono); --title-weight:700; --title-space:-.035em; --radius:0px;
+}
+:root[data-style=terminal][data-theme=dark]{
+  --bg:#0c110e; --surface:#141c17; --ink:#dbe7de; --mute:#96a99d; --line:#2e4236; --trim:#4fd17f; --bar:#0c110e;
+  --accent:#64c6f2; --bad:#ff8d83; --good:#63da8e; --plan:#eab34c; --on-accent:#0c110e;
+}
+[data-style=terminal] :where(.slide){background-image:repeating-linear-gradient(to bottom,var(--bar) 0 36px,transparent 36px 72px)}
+[data-style=terminal] :where(h1,h2,.label,.colname,.rowname,.sidehead,.value,.val,.bignum,.art .big,.art .cap,.fig .now,.fig .was,.when,.no,.badge,.disc,.th,.col,.tick,.xlab,.pv,.endlab,.chip,.notyet,.nowtag,.unitname,.foot,blockquote){font-family:var(--mono)}
+[data-style=terminal] :where(h2){font-size:36px}
+[data-style=terminal] :where(h2)::before{content:">\00a0";color:var(--trim)}
+[data-style=terminal] .k-title :where(h1){font-size:60px}
+[data-style=terminal] .k-title :where(h1)::after{content:"_";color:var(--trim)}
+[data-style=terminal] .k-statement :where(h1){font-size:52px}
+[data-style=terminal] .said :where(blockquote){font-size:46px}
+[data-style=terminal] .said.short :where(blockquote){font-size:58px}
+[data-style=terminal] :where(.head){border-bottom:1px dashed var(--trim);min-height:100px}
+[data-style=terminal] :where(.foot){border-top:1px solid var(--line);height:48px;margin-bottom:8px}
+[data-style=terminal] :where(.tag){font-family:var(--mono);color:var(--trim);text-transform:lowercase;letter-spacing:0}
+[data-style=terminal] :where(.tag)::before{content:"# "}
+[data-style=terminal] .tag:where(.t-bad,.t-good,.t-planned,.t-mute){color:var(--tone)}
+[data-style=terminal] :where(.label){letter-spacing:-.045em}
+/* windows: a 1px frame and a thick top bar, nothing filled */
+[data-style=terminal] :where(.panel,.shot,.numcell,.term,.side-b){background:var(--bg);border:1px solid var(--tone,var(--line));border-top-width:8px}
+[data-style=terminal] :where(.side-a){background:var(--bg);border:1px solid var(--good);border-top-width:8px}
+[data-style=terminal] :where(.node,.port,.leaf,.chip){background:var(--bg);border-width:1px;border-radius:0}
+[data-style=terminal] :where(.node:not(.toned),.port){border-color:var(--trim)}
+[data-style=terminal] :where(.block,.layer,.part-row){background:var(--bg);border-width:1px;border-inline-start-width:8px}
+[data-style=terminal] :where(.layer.plain){border-inline-start-width:8px}
+[data-style=terminal] .system :where(.part){background:var(--bg);border-width:1px;border-top-width:8px}
+[data-style=terminal] :where(.row,.row:last-child,.cell2,.fact){border-top-style:dashed;border-color:var(--line)}
+[data-style=terminal] :where(.disc){border-radius:0;background:var(--bg);border:1.5px solid var(--tone,var(--trim))}
+[data-style=terminal] .art :where(.disc),[data-style=terminal] .k-title .stage-art>.art :where(.disc){background:var(--bg);border:1.5px solid var(--tone)}
+[data-style=terminal] .k-title :where(.stage-art){border-radius:0;height:400px;background:var(--bg);border:1px solid var(--trim);border-top-width:28px}
+[data-style=terminal] .k-title :where(.by){border-top:1px dashed var(--trim);font-family:var(--mono);font-size:21px}
+[data-style=terminal] .cmp>.colname.pick{border-radius:0;border:1px solid var(--good);border-width:8px 1px 0}
+[data-style=terminal] .tbl>.th.pick{border-radius:0;border-top-width:8px}
+[data-style=terminal] :where(.bubble,.caption,.track,.track i,.face,.shown,.notyet,.hubnode,.ask,.bubble::after,code){border-radius:0}
+[data-style=terminal] :where(.bubble){border-width:1.5px;font-family:var(--mono);font-size:21px}
+[data-style=terminal] :where(.ask){background:var(--bg);color:var(--accent);border:2px solid var(--accent);font-family:var(--mono);font-size:25px}
+[data-style=terminal] .hub :where(.core){border-width:2px;background:var(--bg)}
+[data-style=terminal] .device:where(.browser){border-radius:0;box-shadow:0 0 0 1px var(--trim)}
+[data-style=terminal] .browser :where(.media){border-radius:0}
+[data-style=terminal] .wires path{stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter}
+[data-style=terminal] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark){border-radius:0}
+[data-style=terminal] .said :where(blockquote){font-size:42px}
+[data-style=terminal] .caption :where(h2){font-size:38px}
+
+/* ---- blueprint: a technical drawing; light = blue ink on graph paper */
+:root[data-style=blueprint]{
+  --bg:#fbfdff; --surface:#ffffff; --ink:#0e2d62; --mute:#3d5784; --line:#8fabd6; --grid:rgba(40,100,200,.17);
+  --accent:#1350c4; --bad:#ae2029; --good:#0a6a4e; --plan:#825000; --on-accent:#ffffff;
+  --font:Bahnschrift,"DIN Alternate","Roboto Condensed","Liberation Sans Narrow","Arial Narrow","Noto Sans",sans-serif;
+  --title-weight:400; --title-space:.004em; --radius:0px;
+}
+:root[data-style=blueprint][data-theme=dark]{
+  --bg:#0c3261; --surface:#103b70; --ink:#f1f7ff; --mute:#bcd3f2; --line:#6c94c9; --grid:rgba(190,220,255,.15);
+  --accent:#8de4ff; --bad:#ffbab2; --good:#96f0c0; --plan:#ffd27f; --on-accent:#0c3261; --lift:38%;
+}
+[data-style=blueprint] :where(.slide){background-image:
+  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;background-position:15px 15px}
+/* the drawing frame, and the slide number in its title block */
+[data-style=blueprint] :where(.slide)::after{content:"";position:absolute;inset:14px;border:1.5px solid var(--line);pointer-events:none}
+[data-style=blueprint] :where(.head){border-bottom:1px solid var(--line);min-height:100px}
+[data-style=blueprint] :where(.foot){height:48px;margin-bottom:10px}
+[data-style=blueprint] .foot :where(.who){border:1px solid var(--line);padding:2px 14px}
+[data-style=blueprint] :where(h2){font-size:42px}
+[data-style=blueprint] :where(.tag){font-family:var(--mono);font-weight:400;font-size:18px;letter-spacing:.14em}
+[data-style=blueprint] :where(.label,.colname){font-weight:600}
+[data-style=blueprint] :where(.bignum,.art .big){font-weight:300}
+[data-style=blueprint] .fig :where(.now,.was){font-weight:300}
+[data-style=blueprint] :where(.panel,.shot,.numcell,.term,.side-b,.side-a){background:var(--bg);border:1px solid var(--tone,var(--line));outline:1px solid var(--line);outline-offset:5px}
+[data-style=blueprint] :where(.side-a){border-color:var(--good)}
+[data-style=blueprint] :where(.node,.port,.leaf,.chip,.block,.layer,.part-row){background:var(--bg);border-width:1.25px;border-radius:0}
+[data-style=blueprint] :where(.node:not(.toned),.port,.layer.plain){border-color:var(--ink)}
+[data-style=blueprint] :where(.block,.layer){border-inline-start-width:6px;border-inline-end-width:6px}
+[data-style=blueprint] .system :where(.part){background:var(--bg);border-width:1.25px}
+[data-style=blueprint] :where(.row,.row:last-child,.cell2,.fact){border-color:var(--line);border-top-width:1px}
+[data-style=blueprint] :where(.disc){background:var(--bg);border:1.25px solid var(--tone,var(--ink));outline:1px solid var(--line);outline-offset:7px;font-weight:400}
+[data-style=blueprint] .art :where(.disc),[data-style=blueprint] .k-title .stage-art>.art :where(.disc){background:var(--bg);border:1.25px solid var(--tone)}
+[data-style=blueprint] .k-title :where(.stage-art){background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat;border:1px solid var(--line)}
+[data-style=blueprint] .k-title :where(.by){border-top:1px solid var(--ink);font-family:var(--mono);font-size:20px;font-weight:400}
+[data-style=blueprint] .cmp>.colname.pick{border-radius:0;border-top-width:2px}
+[data-style=blueprint] .tbl>.th.pick{border-radius:0;border-top-width:2px}
+[data-style=blueprint] :where(.bubble,.caption,.track,.track i,.face,.shown,.notyet,.hubnode,.ask,.bubble::after,code){border-radius:0}
+[data-style=blueprint] :where(.bubble){border-width:1.25px}
+[data-style=blueprint] :where(.ask){background:var(--bg);color:var(--accent);border:1.5px solid var(--accent);outline:1px solid var(--accent);outline-offset:5px}
+[data-style=blueprint] .hub :where(.core){border-width:1.5px;background:var(--bg);outline:1px solid var(--accent);outline-offset:6px}
+[data-style=blueprint] .device:where(.browser){border-radius:0;box-shadow:0 0 0 1px var(--ink)}
+[data-style=blueprint] .browser :where(.media){border-radius:0}
+[data-style=blueprint] .wires path{stroke-width:1.25}
+[data-style=blueprint] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark){border-radius:0}
+:root[data-style=ink],[data-style=ink] .slide{--accent-tint:color-mix(in srgb,var(--accent) 4%,var(--bg))}

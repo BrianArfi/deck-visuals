@@ -119,27 +119,41 @@ def test_new_story_parses(tmp_path, story):
     deck.parse((tmp_path / 'd.md').read_text(encoding='utf-8'))
 
 
-@pytest.mark.parametrize('theme', ['light', 'dark'])
-@pytest.mark.parametrize('most', [False, True, 'ar', 'he'], ids=['fewest', 'most', 'arabic', 'hebrew'])
-def test_layout_is_clean_and_the_overview_keeps_text_in_place(tmp_path, most, theme):
+@pytest.fixture(scope='module')
+def browser():
     if not chrome.find_browser():
         pytest.skip('no Chrome or Edge')
-    text = rtl_text(most, CAT) if most in RTL else text_of(most).replace('---\n', '---\ntitle: Stress\n', 0)
-    page, _ = deck.render(text.replace('---\n', '---\ntheme: %s\n' % theme, 1), tmp_path)
+    with chrome.Browser(timeout=30) as br:
+        yield br
+
+
+@pytest.mark.parametrize('style', deck.STYLES)
+@pytest.mark.parametrize('most', [False, True, 'ar', 'he'], ids=['fewest', 'most', 'arabic', 'hebrew'])
+def test_layout_is_clean_and_the_overview_keeps_text_in_place(tmp_path, browser, most, style):
+    text = rtl_text(most, CAT) if most in RTL else text_of(most)
+    page, _ = deck.render(text.replace('---\n', '---\nstyle: %s\ntheme: light\n' % style, 1), tmp_path)
     out = tmp_path / 'd.html'
     out.write_text(page, encoding='utf-8', newline='\n')
     where = '''DECK.slides.map(s => { const S = s.getBoundingClientRect(), k = S.width / 1280;
       return [...s.querySelectorAll('[data-fit]')].map(e => { const r = e.getBoundingClientRect();
         return [(r.left - S.left) / k, (r.top - S.top) / k, r.width / k, r.height / k]; }); })'''
-    with chrome.Browser(timeout=30) as br:
-        tab = br.tab(1280, 720)
-        tab.goto(out.as_uri() + '?still')
-        tab.eval('DECK.ready')
-        assert tab.eval('DECK.check()') == []
-        full = tab.eval(where)
-        tab.eval('DECK.mode("grid")')
-        grid = tab.eval(where)
-    for a, b in zip(full, grid):
+    tab = browser.tab(1280, 720)
+    tab.goto(out.as_uri() + '?still')
+    tab.eval('DECK.ready')
+    assert tab.eval('DECK.check()') == []
+    theme = 'document.documentElement.dataset.theme="%s"'
+    # the layout is the same in both themes, so dark needs the contrast check only
+    tab.eval(theme % 'dark')
+    assert tab.eval('DECK.check({contrast:true})') == []
+    # a custom accent stays readable in both themes
+    tab.eval('document.documentElement.setAttribute("data-accent","");'
+             'document.documentElement.style.setProperty("--user-accent","#7a3ff2")')
+    assert tab.eval('DECK.check({contrast:true})') == []
+    tab.eval(theme % 'light')
+    assert tab.eval('DECK.check({contrast:true})') == []
+    full = tab.eval(where)
+    tab.eval('DECK.mode("grid")')
+    for a, b in zip(full, tab.eval(where)):
         for p, q in zip(a, b):
             assert max(abs(x - y) for x, y in zip(p, q)) < 3
 
