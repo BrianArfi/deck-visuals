@@ -664,7 +664,7 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 
 /* ---- ink: a printed quarterly review */
 :root[data-style=ink]{
-  --bg:#f5f0e4; --surface:#fbf8f0; --ink:#231f1a; --mute:#62594c; --line:#c9bda6;
+  --bg:#f8f4ea; --surface:#fdfbf5; --ink:#231f1a; --mute:#62594c; --line:#c9bda6;
   --accent:#24507a; --bad:#962d22; --good:#2b653b; --plan:#80510a; --on-accent:#fbf8f0;
   --font:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","P052","Noto Serif","DejaVu Serif",Georgia,serif;
   --title-weight:400; --title-space:-.008em; --radius:0px;
@@ -722,7 +722,7 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
   --accent:#93a8ff; --bad:#ff8079; --good:#46d98b; --plan:#ffb53d; --on-accent:#0c0c0e;
 }
 :root[data-style=bold],[data-style=bold] .slide{
-  --accent-tint:color-mix(in srgb,var(--accent) 16%,var(--bg));
+  --accent-tint:color-mix(in srgb,var(--accent) 9%,var(--bg));
   --bad-tint:color-mix(in srgb,var(--bad) 14%,var(--bg));
   --good-tint:color-mix(in srgb,var(--good) 16%,var(--bg));
   --plan-tint:color-mix(in srgb,var(--plan) 14%,var(--bg));
@@ -869,3 +869,50 @@ body.grid,body.scroll,body.print{height:auto;overflow:auto}
 [data-style=terminal] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark){border-radius:0}
 [data-style=terminal] .said :where(blockquote){font-size:42px}
 [data-style=terminal] .caption :where(h2){font-size:38px}
+
+/* ---- blueprint: a technical drawing; light = blue ink on graph paper */
+:root[data-style=blueprint]{
+  --bg:#fbfdff; --surface:#ffffff; --ink:#0e2d62; --mute:#3d5784; --line:#8fabd6; --grid:rgba(40,100,200,.11);
+  --accent:#1350c4; --bad:#ae2029; --good:#0a6a4e; --plan:#825000; --on-accent:#ffffff;
+  --font:Bahnschrift,"DIN Alternate","Roboto Condensed","Liberation Sans Narrow","Arial Narrow","Noto Sans",sans-serif;
+  --title-weight:400; --title-space:.004em; --radius:0px;
+}
+:root[data-style=blueprint][data-theme=dark]{
+  --bg:#0c3261; --surface:#103b70; --ink:#f1f7ff; --mute:#bcd3f2; --line:#6c94c9; --grid:rgba(190,220,255,.10);
+  --accent:#8de4ff; --bad:#ffbab2; --good:#96f0c0; --plan:#ffd27f; --on-accent:#0c3261; --lift:38%;
+}
+[data-style=blueprint] :where(.slide){background-image:
+  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;background-position:15px 15px}
+/* the drawing frame, and the slide number in its title block */
+[data-style=blueprint] :where(.slide)::after{content:"";position:absolute;inset:14px;border:1.5px solid var(--line);pointer-events:none}
+[data-style=blueprint] :where(.head){border-bottom:1px solid var(--line);min-height:100px}
+[data-style=blueprint] :where(.foot){height:48px;margin-bottom:10px}
+[data-style=blueprint] .foot :where(.who){border:1px solid var(--line);padding:2px 14px}
+[data-style=blueprint] :where(h2){font-size:42px}
+[data-style=blueprint] :where(.tag){font-family:var(--mono);font-weight:400;font-size:18px;letter-spacing:.14em}
+[data-style=blueprint] :where(.label,.colname){font-weight:600}
+[data-style=blueprint] :where(.bignum,.art .big){font-weight:300}
+[data-style=blueprint] .fig :where(.now,.was){font-weight:300}
+[data-style=blueprint] :where(.panel,.shot,.numcell,.term,.side-b,.side-a){background:var(--bg);border:1px solid var(--tone,var(--line));outline:1px solid var(--line);outline-offset:5px}
+[data-style=blueprint] :where(.side-a){border-color:var(--good)}
+[data-style=blueprint] :where(.node,.port,.leaf,.chip,.block,.layer,.part-row){background:var(--bg);border-width:1.25px;border-radius:0}
+[data-style=blueprint] :where(.node:not(.toned),.port,.layer.plain){border-color:var(--ink)}
+[data-style=blueprint] :where(.block,.layer){border-inline-start-width:6px;border-inline-end-width:6px}
+[data-style=blueprint] .system :where(.part){background:var(--bg);border-width:1.25px}
+[data-style=blueprint] :where(.row,.row:last-child,.cell2,.fact){border-color:var(--line);border-top-width:1px}
+[data-style=blueprint] :where(.disc){background:var(--bg);border:1.25px solid var(--tone,var(--ink));outline:1px solid var(--line);outline-offset:7px;font-weight:400}
+[data-style=blueprint] .art :where(.disc),[data-style=blueprint] .k-title .stage-art>.art :where(.disc){background:var(--bg);border:1.25px solid var(--tone)}
+[data-style=blueprint] .k-title :where(.stage-art){background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat;border:1px solid var(--line)}
+[data-style=blueprint] .k-title :where(.by){border-top:1px solid var(--ink);font-family:var(--mono);font-size:20px;font-weight:400}
+[data-style=blueprint] .cmp>.colname.pick{border-radius:0;border-top-width:2px}
+[data-style=blueprint] .tbl>.th.pick{border-radius:0;border-top-width:2px}
+[data-style=blueprint] :where(.bubble,.caption,.track,.track i,.face,.shown,.notyet,.hubnode,.ask,.bubble::after,code){border-radius:0}
+[data-style=blueprint] :where(.bubble){border-width:1.25px}
+[data-style=blueprint] :where(.ask){background:var(--bg);color:var(--accent);border:1.5px solid var(--accent);outline:1px solid var(--accent);outline-offset:5px}
+[data-style=blueprint] .hub :where(.core){border-width:1.5px;background:var(--bg);outline:1px solid var(--accent);outline-offset:6px}
+[data-style=blueprint] .device:where(.browser){border-radius:0;box-shadow:0 0 0 1px var(--ink)}
+[data-style=blueprint] .browser :where(.media){border-radius:0}
+[data-style=blueprint] .wires path{stroke-width:1.25}
+[data-style=blueprint] :where(.bars .fill,.ftrack .fill,.whole i,.job,.mark){border-radius:0}
+:root[data-style=ink],[data-style=ink] .slide{--accent-tint:color-mix(in srgb,var(--accent) 4%,var(--bg))}
