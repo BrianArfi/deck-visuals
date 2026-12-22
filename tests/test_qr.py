@@ -47,7 +47,7 @@ def tab(tmp_path_factory):
         pytest.skip('no Chrome or Edge')
     page, _ = deck.render('---\ntheme: dark\n---\n# Join us on this pilot\n@end\nqr: ' + URL + '\n', Path('.'))
     out = tmp_path_factory.mktemp('qr') / 'd.html'
-    out.write_text(page, encoding='utf-8', newline='\n')
+    out.write_bytes(page.encode('utf-8'))
     with chrome.Browser(timeout=30) as br:
         tab = br.tab(1280, 720)
         tab.goto(out.as_uri() + '?still')

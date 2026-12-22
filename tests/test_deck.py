@@ -106,6 +106,15 @@ def test_reference_is_current():
     assert deck.REFERENCE.read_text(encoding='utf-8') == deck.reference()
 
 
+def test_a_header_may_say_what_it_is(tmp_path, capsys):
+    out = tmp_path / 'not there yet' / 'talk.md'
+    assert deck.main(['new', '-o', str(out)]) == 0
+    text = out.read_text(encoding='utf-8')
+    deck.render(text.replace('---\n', '---\ntype: deck\n', 1), tmp_path)
+    with pytest.raises(Exception, match='ai-prototype-kit'):
+        deck.render(text.replace('---\n', '---\ntype: mockup\n', 1), tmp_path)
+
+
 def test_unpack_gives_the_text_back(tmp_path):
     src = tmp_path / 'deck.md'
     src.write_text(text_of(True), encoding='utf-8', newline='\n')
@@ -134,7 +143,7 @@ def test_layout_is_clean_and_the_overview_keeps_text_in_place(tmp_path, browser,
     text = rtl_text(most, CAT) if most in RTL else text_of(most)
     page, _ = deck.render(text.replace('---\n', '---\nstyle: %s\ntheme: light\n' % style, 1), tmp_path)
     out = tmp_path / 'd.html'
-    out.write_text(page, encoding='utf-8', newline='\n')
+    out.write_bytes(page.encode('utf-8'))
     where = '''DECK.slides.map(s => { const S = s.getBoundingClientRect(), k = S.width / 1280;
       return [...s.querySelectorAll('[data-fit]')].map(e => { const r = e.getBoundingClientRect();
         return [(r.left - S.left) / k, (r.top - S.top) / k, r.width / k, r.height / k]; }); })'''
@@ -178,7 +187,7 @@ x: a | b | c
 """
     page, _ = deck.render(text, tmp_path)
     out = tmp_path / 'd.html'
-    out.write_text(page, encoding='utf-8', newline='\n')
+    out.write_bytes(page.encode('utf-8'))
     with chrome.Browser(timeout=30) as br:
         tab = br.tab(1280, 720)
         tab.goto(out.as_uri() + '?still')
@@ -236,7 +245,7 @@ def test_custom_markup_cannot_run_or_restyle_the_deck_and_long_code_is_reported(
 """ % ('value = ' + 'a_long_name + ' * 12)
     page, _ = deck.render(text, tmp_path)
     out = tmp_path / 'd.html'
-    out.write_text(page, encoding='utf-8', newline='\n')
+    out.write_bytes(page.encode('utf-8'))
     with chrome.Browser(timeout=30) as br:
         tab = br.tab(1280, 720)
         tab.goto(out.as_uri() + '?still')
@@ -276,7 +285,7 @@ def test_built_in_words_follow_the_language(tmp_path, browser, header, seen):
             '\n# The wait went down by half\n@numbers\n- Wait | from=60 to=25 min | good=down\n') % header
     text = text.replace('from=60 to=25 min | good=down', 'from="60 min" | to="25 min" | good=down')
     page, _ = deck.render(text, tmp_path)
-    (tmp_path / 'd.html').write_text(page, encoding='utf-8', newline='\n')
+    (tmp_path / 'd.html').write_bytes(page.encode('utf-8'))
     tab = browser.tab(1280, 720)
     tab.goto((tmp_path / 'd.html').as_uri() + '?still')
     tab.eval('DECK.ready')
@@ -287,7 +296,7 @@ def test_built_in_words_follow_the_language(tmp_path, browser, header, seen):
 
 def opened(tmp_path, browser, text):
     page, _ = deck.render(text, tmp_path)
-    (tmp_path / 'd.html').write_text(page, encoding='utf-8', newline='\n')
+    (tmp_path / 'd.html').write_bytes(page.encode('utf-8'))
     tab = browser.tab(1280, 720)
     tab.goto((tmp_path / 'd.html').as_uri() + '?still')
     tab.eval('DECK.ready')

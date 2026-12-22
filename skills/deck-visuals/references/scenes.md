@@ -2,7 +2,7 @@
 
 Made from `assets/scenes.json` by `deck.py scenes --write`. Do not edit by hand.
 
-**Header keys:** `title` name of the deck. `author` who presents. `style` clean (default), ink, bold, soft, terminal or blueprint. `theme` light (default) or dark. `accent` #hex colour that replaces the blue. `logo` path of an SVG or PNG logo. `footer` small text on every slide. `lang` language code (en id ms es pt fr de it nl tr ar he hi ja ko zh have built-in words); ar and he turn the deck right to left. `words` replace built-in words: before=Sebelum, after=Sesudah (also planned, lower, higher, step with {p}, week, now, na, notes, slide). `minutes` planned talk length.
+**Header keys:** `type` deck (may be left out; ai-prototype-kit reads the same file). `title` name of the deck. `author` who presents. `style` clean (default), ink, bold, soft, terminal or blueprint. `theme` light (default) or dark. `accent` #hex colour that replaces the blue. `logo` path of an SVG or PNG logo. `footer` small text on every slide. `lang` language code (en id ms es pt fr de it nl tr ar he hi ja ko zh have built-in words); ar and he turn the deck right to left. `words` replace built-in words: before=Sebelum, after=Sesudah (also planned, lower, higher, step with {p}, week, now, na, notes, slide). `minutes` planned talk length.
 
 **Every block:** `tag:` small label above the title. `source:` where the facts come from, small at the bottom. `reveal:` yes: items enter one after the other. `time:` seconds for this slide.
 
