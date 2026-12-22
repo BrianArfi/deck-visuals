@@ -224,3 +224,49 @@ relay send --site 4 --shift night
 7 issues, 6 with an owner
 ```
 ```
+
+### @matrix
+points placed on two axes, one of them marked. `-` 3 to 8 point | detail. `across:` the two ends of the horizontal axis: left | right (required). `up:` the two ends of the vertical axis: low | high (required). `mark:` the name of the point to mark. `x=` 0 to 100, left to right. `y=` 0 to 100, low to high.
+
+```
+across: Easy to fix | Hard to fix
+up: Rare | Every shift
+mark: Lost handover
+- Lost handover | x=25 y=85
+- Flat battery | x=20 y=45
+- Damaged rack | x=75 y=30
+- Wrong count | x=65 y=70
+```
+
+### @funnel
+how many are left after each stage, bars to scale. `-` 2 to 6 stage | count | detail. `unit:` printed with every count.
+
+```
+- Issues seen | 120 | on the floor
+- Said at handover | 66
+- Given an owner | 41
+- Closed in a day | 18
+```
+
+### @layers
+layers on top of each other, the first one on top. `-` 2 to 6 layer | detail. `mark:` the name of the layer to mark. `icon=` a name from the icon list.
+
+```
+mark: Relay
+- Site manager | reads the weekly report
+- Relay | keeps issues and owners
+- Scanners and phones | send what happens
+```
+
+### @tree
+who or what belongs under what: indent items by two spaces, up to 3 levels and 12 nodes. `-` 1 to 12 node | detail.
+
+```
+- Site 4 | 12 leads
+  - Inbound | docks 1 to 3
+    - Unloading
+    - Checking
+  - Outbound | docks 4 to 6
+    - Picking
+    - Loading
+```

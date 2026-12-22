@@ -127,6 +127,30 @@ def scene_rules(n, b):
              '@system takes one ``` block of at most 7 lines')
     elif kind == 'hub' and len([x for x in opts.get('rows', '').split('|') if x.strip()]) > 4:
         out.append('%s: rows: at most 4, split by |' % here)
+    elif kind == 'matrix':
+        for it in items:
+            for k in ('x', 'y'):
+                v = number(it['attrs'].get(k, ''))
+                need(v is not None and 0 <= v <= 100, it['line'], 'a point wants x= and y=, each 0 to 100')
+        if opts.get('mark') and not named(items, opts['mark']):
+            out.append('%s: mark: "%s" is not one of the names' % (here, opts['mark']))
+        for k in ('across', 'up'):
+            if opts.get(k):
+                need(len(opts[k].split('|')) == 2, b['line'], '%s: wants two ends split by |' % k)
+    elif kind == 'funnel':
+        last = None
+        for it in items:
+            v = amount(it['detail'], it['line'])
+            need(last is None or v <= last, it['line'], 'a funnel stage cannot be bigger than the one before, use @bars')
+            last = v
+    elif kind == 'layers' and opts.get('mark') and not named(items, opts['mark']):
+        out.append('%s: mark: "%s" is not one of the names' % (here, opts['mark']))
+    elif kind == 'tree':
+        def walk(nodes, depth):
+            return [(n, depth) for n in nodes] + [p for n in nodes for p in walk(n['kids'], depth + 1)]
+        nodes = walk(items, 1)
+        need(2 <= len(nodes) <= 12, b['line'], '@tree wants 2 to 12 nodes, it has %d' % len(nodes))
+        need(all(d <= 3 for n, d in nodes), b['line'], '@tree goes 3 levels deep at most')
     elif kind == 'table' and opts.get('columns'):
         cols = [c.strip() for c in opts['columns'].split('|')]
         if not 2 <= len(cols) <= 6:

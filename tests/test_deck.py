@@ -31,7 +31,14 @@ def slide(kind, most):
     n = spec['items'][i]
     plus = spec.get('plus', [0, 0])[i]
     out = ['# This title says what the %s slide shows' % kind, '@' + kind]
-    if kind == 'hub':
+    if kind == 'matrix':
+        out += ['across: Low | High', 'up: Rare | Often']
+        out += ['- Name%d | x=%d y=%d' % (r, 10 + r * 11, 90 - r * 11) for r in range(n)]
+    elif kind == 'funnel':
+        out += ['- Name%d | %d' % (r, 90 - r * 9) for r in range(n)]
+    elif kind == 'tree':
+        out += ['- Name%d' % r for r in range(n)] if most else ['- Name', '  - Child']
+    elif kind == 'hub':
         out += ['center: Name', 'rows: One | Two | Three | Four'] if most else ['center: Name']
         out += ['- Name%d | detail' % r for r in range(n)] + ['+ Item%d' % r for r in range(plus)]
     elif kind == 'compare':
@@ -145,6 +152,9 @@ x: a | b | c
     ('@bars\n- A | many\n- B | 2', 'is not a number'),
     ('@lines\nx: a | b\n- A | 1 2 3', 'x: has 2 labels'),
     ('@plan\n- A | 3-1\n- B | 2', 'is not a column or range'),
+    ('@funnel\n- A | 3\n- B | 9', 'cannot be bigger'),
+    ('@matrix\nacross: a | b\nup: c | d\n- A | x=1 y=2\n- B | x=1 y=200\n- C | x=1 y=2', 'each 0 to 100'),
+    ('@tree\n- A\n  - B\n    - C\n      - D', '3 levels'),
     ('@table\ncolumns: A | B\n- x | 1 | 2\n- y | 1', 'this row has 3 cells'),
 ])
 def test_wrong_data_is_refused(lines, message):

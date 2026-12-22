@@ -878,6 +878,104 @@ function codePanel(code, group, lit) {
   return panel;
 }
 
+SCENES.matrix = function (d, el) {
+  const ends = k => (d.opts[k] || '').split('|').map(x => x.trim());
+  const [left, right] = ends('across'), [low, high] = ends('up');
+  const picked = named(d.items, d.opts.mark);
+  const plot = h('div', 'field');
+  const dots = d.items.map((it, i) => {
+    const x = num(it.attrs.x), y = num(it.attrs.y);
+    const words = h('div', 'words', txt('div', 'label', it.text, 24, 'mxlabel'));
+    if (it.detail) words.append(txt('div', 'detail', it.detail, 18, 'mxdetail'));
+    const dot = h('div', 'pt' + (i === picked ? ' on' : '') + (x > 60 ? ' flip' : ''), h('i'), words);
+    dot.style.left = x + '%';
+    dot.style.top = (100 - y) + '%';
+    plot.append(reveal(dot, i));
+    return dot;
+  });
+  el.append(h('div', 'matrix',
+    h('div', 'yaxis', txt('div', 'end', high, 24, 'mxend'), txt('div', 'end', low, 24, 'mxend')),
+    plot, h('div', 'xaxis', txt('div', 'end', left, 24, 'mxend'), txt('div', 'end', right, 24, 'mxend'))));
+  /* two names that land on each other are moved apart, the points stay where they are */
+  return () => {
+    const done = [], floor = plot.clientHeight - 2;
+    const meets = (a, o) => a.x < o.r && a.r > o.x && a.y < o.b && a.y + a.h > o.y;
+    dots.map(p => p.querySelector('.words')).map(w => [w, rel(w, plot)]).sort((a, b) => a[1].y - b[1].y)
+      .forEach(([w, r]) => {
+        const box = {x: r.x, r: r.r, y: r.y, h: r.h, w, from: r.y};
+        done.forEach(o => { if (meets(box, o)) box.y = o.b + 2; });
+        box.b = box.y + box.h;
+        done.push(box);
+      });
+    /* then from the bottom up, so that no name falls below the plot */
+    done.slice().reverse().forEach((a, i, all) => {
+      a.y = Math.min(a.y, floor - a.h);
+      all.slice(0, i).forEach(o => { if (meets(a, o)) a.y = o.y - a.h - 2; });
+      a.b = a.y + a.h;
+      a.w.style.marginTop = (a.y - a.from) + 'px';
+    });
+  };
+};
+
+SCENES.funnel = function (d, el) {
+  const max = Math.max(...d.items.map(it => num(it.detail))) || 1;
+  const box = h('div', 'funnel n' + d.items.length);
+  d.items.forEach((it, i) => {
+    const v = num(it.detail), before = i ? num(d.items[i - 1].detail) : 0;
+    const name = h('div', 'fname', txt('div', 'label', it.text, 24, 'fnlabel'));
+    if (it.more[0]) name.append(txt('div', 'detail', it.more[0], 18, 'fndetail'));
+    const bar = h('i', 'fill');
+    bar.style.width = v / max * 100 + '%';
+    bar.dataset.v = v;
+    const value = h('div', 'fval', txt('div', 'value', withUnit(it.detail, d.opts.unit), 24, 'fnvalue'));
+    if (i) value.append(txt('div', 'detail', before ? Math.round(v / before * 100) + '% of the step before' : 'n/a', 18, 'fnshare'));
+    box.append(reveal(h('div', 'stage-row ' + tclass(tone(it, 'accent')), name, h('div', 'ftrack', bar), value), i));
+  });
+  el.append(box);
+};
+
+SCENES.layers = function (d, el) {
+  const picked = named(d.items, d.opts.mark);
+  const box = h('div', 'layers n' + d.items.length);
+  d.items.forEach((it, i) => {
+    const t = i === picked ? 'accent' : tone(it, picked < 0 ? 'accent' : '');
+    const layer = h('div', 'layer' + (t ? ' ' + tclass(t) : ' plain') + (i === picked ? ' on' : ''),
+      iconOf(it) ? icon(iconOf(it)) : null, txt('div', 'label', it.text, 24, 'lylabel'));
+    if (it.detail) layer.append(txt('div', 'detail', it.detail, 18, 'lydetail'));
+    box.append(reveal(layer, d.items.length - 1 - i));
+  });
+  el.append(box);
+};
+
+SCENES.tree = function (d, el) {
+  const pairs = [];
+  let at = 0, deep = 0, leaves = 0;
+  const branch = (it, level) => {
+    deep = Math.max(deep, level);
+    const node = h('div', 'leaf l' + level + ' ' + tclass(tone(it, 'accent')), txt('div', 'label', it.text, 24, 'trlabel'));
+    if (it.detail) node.append(txt('div', 'detail', it.detail, 18, 'trdetail'));
+    reveal(node, at++);
+    const out = h('div', 'branch', h('div', 'spot', node));
+    if (it.kids.length) out.append(h('div', 'kids', ...it.kids.map(k => { const b = branch(k, level + 1); pairs.push([node, b.node]); return b.el; })));
+    else leaves++;
+    return {el: out, node};
+  };
+  const box = h('div', 'tree');
+  d.items.forEach(it => box.append(branch(it, 0).el));
+  box.classList.add('d' + deep);
+  if (leaves > 6) box.classList.add('dense');
+  box.style.setProperty('--row', Math.min(108, Math.floor(430 / leaves) - 10) + 'px');
+  el.append(box);
+  return () => {
+    const w = wires(box);
+    pairs.forEach(([a, b]) => {
+      const p = rel(a, box), c = rel(b, box), ltr = c.cx > p.cx;
+      const x0 = ltr ? p.r : p.x, x1 = ltr ? c.x : c.r, mid = (x0 + x1) / 2;
+      w.path(`M${x0} ${p.cy}C${mid} ${p.cy} ${mid} ${c.cy} ${x1} ${c.cy}`, 'w-strong');
+    });
+  };
+};
+
 /* ---------------------------------------------------------------- building the slides */
 
 const deck = document.getElementById('deck');

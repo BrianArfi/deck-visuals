@@ -91,6 +91,19 @@
     "example": "center: Relay\nrows: Sorts by dock | Finds the owner | Keeps history\n- Voice notes | from each lead | icon=mic\n- Scanner alerts | from the dock\n- Shift roster | from HR | icon=users\n+ Handover list | at shift change | icon=list-checks\n+ Weekly report | for the site manager"},
   "system": {"use": "parts joined by arrows, with an optional terminal panel (a ``` block, at most 7 lines)", "items": [2, 5, "part | detail"],
     "opts": {}, "attrs": {"icon": "a name from the icon list", "via": "a short word on the arrow to the next part"},
-    "example": "- Phone | records 60 s | icon=mic via=audio\n- Relay server | makes the list | icon=list-checks via=list\n- Lead tablet | confirms it | icon=check\n```terminal\nrelay send --site 4 --shift night\n7 issues, 6 with an owner\n```"}
+    "example": "- Phone | records 60 s | icon=mic via=audio\n- Relay server | makes the list | icon=list-checks via=list\n- Lead tablet | confirms it | icon=check\n```terminal\nrelay send --site 4 --shift night\n7 issues, 6 with an owner\n```"},
+  "matrix": {"use": "points placed on two axes, one of them marked", "items": [3, 8, "point | detail"],
+    "opts": {"across": "the two ends of the horizontal axis: left | right", "up": "the two ends of the vertical axis: low | high", "mark": "the name of the point to mark"},
+    "need": ["across", "up"], "attrs": {"x": "0 to 100, left to right", "y": "0 to 100, low to high"},
+    "example": "across: Easy to fix | Hard to fix\nup: Rare | Every shift\nmark: Lost handover\n- Lost handover | x=25 y=85\n- Flat battery | x=20 y=45\n- Damaged rack | x=75 y=30\n- Wrong count | x=65 y=70"},
+  "funnel": {"use": "how many are left after each stage, bars to scale", "items": [2, 6, "stage | count | detail"],
+    "opts": {"unit": "printed with every count"}, "attrs": {},
+    "example": "- Issues seen | 120 | on the floor\n- Said at handover | 66\n- Given an owner | 41\n- Closed in a day | 18"},
+  "layers": {"use": "layers on top of each other, the first one on top", "items": [2, 6, "layer | detail"],
+    "opts": {"mark": "the name of the layer to mark"}, "attrs": {"icon": "a name from the icon list"},
+    "example": "mark: Relay\n- Site manager | reads the weekly report\n- Relay | keeps issues and owners\n- Scanners and phones | send what happens"},
+  "tree": {"use": "who or what belongs under what: indent items by two spaces, up to 3 levels and 12 nodes", "items": [1, 12, "node | detail"],
+    "opts": {}, "attrs": {},
+    "example": "- Site 4 | 12 leads\n  - Inbound | docks 1 to 3\n    - Unloading\n    - Checking\n  - Outbound | docks 4 to 6\n    - Picking\n    - Loading"}
 }
 }
