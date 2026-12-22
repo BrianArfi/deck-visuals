@@ -93,7 +93,7 @@ The same one page brief, turned into nine slides by the same agent (Claude Sonne
 | Cost of the whole run | $0.44 | $0.12 and $0.14 |
 | Time | 162 s | 79 and 81 s |
 
-One brief on one busy computer, so your numbers will differ. The build itself, with the check in both themes and the contact sheet, takes 1.0 s for 7 slides on a quiet computer.
+One brief on one busy computer, so your numbers will differ. [Repeat the run](evals/measured.md). The build itself, with the check in both themes and the contact sheet, takes 1.0 s for 7 slides on a quiet computer.
 
 ## How it works
 

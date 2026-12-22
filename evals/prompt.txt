@@ -1,0 +1,1 @@
+Use the deck-visuals skill to make a slide deck of 9 slides from brief.md in this folder. Save it as deck.html in this folder. I am not available for questions, so decide yourself and finish completely, including every check the skill asks for. Do not write anything outside this folder. End with one line that says what you made.
