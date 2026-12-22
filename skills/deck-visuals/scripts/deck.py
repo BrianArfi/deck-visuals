@@ -218,7 +218,7 @@ def lint(doc):
     return out, hints
 
 
-def browser_check(html, sheet):
+def browser_check(html, sheet, sheet_theme='light'):
     """Problems measured in the page, in both themes; writes the contact sheet when asked."""
     import chrome
     with chrome.Browser(timeout=30) as br:
@@ -231,6 +231,7 @@ def browser_check(html, sheet):
         found += tab.eval('DECK.check({contrast:true})')
         tab.eval('document.documentElement.dataset.theme="%s"' % theme)
         if sheet:
+            tab.eval('document.documentElement.dataset.theme="%s"' % sheet_theme)
             tab.size(1368, 720)
             tab.eval('DECK.mode("grid")')
             tab.shot(sheet, full=True)
@@ -247,7 +248,7 @@ def report(doc, html, sheet, as_json=False, no_check=False):
     else:
         import chrome
         try:
-            found += browser_check(html, sheet)
+            found += browser_check(html, sheet, doc['meta'].get('theme', 'light'))
         except chrome.NoBrowser:
             skipped = 'no Chrome or Edge here, so the layout was not checked (text checks ran)'
         except chrome.PageError as exc:

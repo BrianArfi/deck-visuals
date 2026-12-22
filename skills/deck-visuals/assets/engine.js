@@ -189,7 +189,7 @@ SCENES.title = function (d, el) {
   if (d.opts.tag) lead.append(txt('div', 'tag', d.opts.tag));
   lead.append(txt('h1', '', d.title, 40));
   if (d.text.length) lead.append(txt('p', 'sub', d.text.join(' '), 20));
-  if (d.opts.by) lead.append(txt('div', 'by', d.opts.by, 18));
+  if (d.opts.by) lead.append(txt('div', 'by', d.opts.by, 22));
   el.append(lead);
   if (d.opts.art) el.append(h('div', 'stage-art ' + tclass('accent'), art(d.opts.art)));
 };
@@ -215,7 +215,7 @@ SCENES.points = function (d, el) {
   d.items.forEach((it, i) => {
     const t = tone(it, 'accent'), name = iconOf(it);
     const mark = h('div', 'disc', name ? icon(name) : String(i + 1));
-    const label = txt('div', 'label', it.text, 20, 'plabel');
+    const label = txt('div', 'label', it.text, 24, 'plabel');
     const detail = it.detail ? txt('div', 'detail', it.detail, 18, 'pdetail') : null;
     const planned = t === 'planned' ? h('div', 'notyet', 'not built yet') : null;
     let row;
@@ -232,7 +232,7 @@ SCENES.pictures = function (d, el) {
     const t = tone(it, '');
     const card = h('div', 'card ' + tclass(t || 'accent'));
     card.append(h('div', 'panel', art(itemArt(it, 'number:' + (i + 1)), t)));
-    card.append(txt('div', 'label', it.text, 20, 'clabel'));
+    card.append(txt('div', 'label', it.text, 24, 'clabel'));
     if (it.detail) card.append(txt('div', 'detail', it.detail, 18, 'cdetail'));
     if (t === 'planned') card.append(h('div', 'notyet', 'not built yet'));
     grid.append(reveal(card, i));
@@ -244,6 +244,7 @@ SCENES.loop = function (d, el) {
   const n = d.items.length, main = d.opts.tone || 'bad';
   const wrap = h('div', 'loopwrap'), ring = h('div', 'ring ' + tclass(main));
   wrap.append(ring);
+  if (!d.opts.number && !d.opts.label) ring.classList.add('alone');
   if (d.opts.number || d.opts.label) {
     const side = h('div', 'aside ' + tclass(main));
     if (d.opts.number) side.append(txt('div', 'bignum', d.opts.number, 56));
@@ -256,7 +257,7 @@ SCENES.loop = function (d, el) {
     const t = tone(it, ''), name = iconOf(it);
     const node = h('div', 'node ' + tclass(t || main) + (t ? ' toned' : ''));
     if (name) node.append(icon(name));
-    node.append(txt('div', 'label', it.text, 18, 'llabel'));
+    node.append(txt('div', 'label', it.text, 24, 'llabel'));
     if (it.detail) node.append(txt('div', 'detail', it.detail, 18, 'ldetail'));
     ring.append(reveal(node, i));
     return node;
@@ -265,11 +266,11 @@ SCENES.loop = function (d, el) {
     const W = ring.offsetWidth, H = ring.offsetHeight;
     const angle = i => -Math.PI / 2 + i * 2 * Math.PI / n;
     const tallest = Math.max(...nodes.map(x => x.offsetHeight)), widest = Math.max(...nodes.map(x => x.offsetWidth));
-    const rx = Math.min(W / 2 - widest / 2 - 4, n === 3 ? 230 : 240);
+    const rx = Math.min(W / 2 - widest / 2 - 4, 330);
     const ry = H / 2 - tallest / 2 - 4;
     /* centre the shape that the nodes really make, not the full circle */
     const ys = nodes.map((_, i) => Math.sin(angle(i))), cy = H / 2 - ry * (Math.min(...ys) + Math.max(...ys)) / 2;
-    const ryy = Math.min(ry * 2 / (Math.max(...ys) - Math.min(...ys)), 200);
+    const ryy = Math.min(ry * 2 / (Math.max(...ys) - Math.min(...ys)), 240);
     const cx = W / 2, cyy = H / 2 - ryy * (Math.min(...ys) + Math.max(...ys)) / 2;
     const at = a => [cx + rx * Math.cos(a), cyy + ryy * Math.sin(a)];
     nodes.forEach((node, i) => { const [x, y] = at(angle(i)); node.style.left = x + 'px'; node.style.top = y + 'px'; });
@@ -296,12 +297,12 @@ SCENES.loop = function (d, el) {
 };
 
 SCENES.flow = function (d, el) {
-  const flow = h('div', 'flow'), row = h('div', 'steps');
+  const flow = h('div', 'flow'), row = h('div', 'steps n' + d.items.length);
   const n = d.items.length;
   const steps = d.items.map((it, i) => {
     const t = tone(it, ''), name = iconOf(it), a = it.attrs.art || '';
     const disc = h('div', 'disc', name ? icon(name) : txt('span', 'num', /^number:/.test(a) ? a.slice(7) : String(i + 1), 20));
-    const step = h('div', 'step ' + tclass(t || 'accent'), disc, txt('div', 'label', it.text, 18, 'flabel'));
+    const step = h('div', 'step ' + tclass(t || 'accent'), disc, txt('div', 'label', it.text, 24, 'flabel'));
     if (it.detail) step.append(txt('div', 'detail', it.detail, 18, 'fdetail'));
     if (t === 'planned') step.append(h('div', 'notyet', 'not built yet'));
     row.append(reveal(step, i));
@@ -355,13 +356,15 @@ SCENES.compare = function (d, el) {
   grid.style.gridTemplateColumns = `minmax(0,${names.length > 3 ? 1 : 1.1}fr) repeat(${names.length},minmax(0,1fr))`;
   const cell = (cls, text, min, group) => h('div', cls, txt('span', '', text, min, group));
   grid.append(h('div', 'colname corner'));
-  names.forEach((x, c) => grid.append(cell('colname' + (c === pick ? ' pick' : ''), x, 18, 'chead')));
+  names.forEach((x, c) => grid.append(cell('colname' + (c === pick ? ' pick' : ''), x, 26, 'chead')));
   d.items.forEach((it, r) => {
     const values = [it.detail, ...it.more];
-    grid.append(reveal(cell('rowname', it.text, 18, 'rname'), r));
+    grid.append(reveal(cell('rowname', it.text, 26, 'rname'), r));
     names.forEach((_, c) => grid.append(reveal(cell('val' + (c === pick ? ' pick' + (r === d.items.length - 1 ? ' last' : '') : ''),
-      values[c] || '', 18, 'cval'), r)));
+      values[c] || '', 26, 'cval'), r)));
   });
+  grid.style.gridTemplateRows = `minmax(76px,auto) repeat(${d.items.length},minmax(min-content,1fr))`;
+  grid.style.height = Math.min(430, 96 + d.items.length * 140) + 'px';
   el.append(grid);
 };
 
@@ -369,7 +372,7 @@ function sideList(items, heading, cls, mark, t) {
   const side = h('div', cls, txt('div', 'sidehead', heading, 18));
   items.forEach((it, i) => {
     const own = tone(it, t), name = iconOf(it);
-    const words = h('div', '', txt('div', 'label', it.text, 18, 'balabel'));
+    const words = h('div', '', txt('div', 'label', it.text, 24, 'balabel'));
     if (it.detail) words.append(txt('div', 'detail', it.detail, 18, 'badetail'));
     if (own === 'planned') words.append(h('div', 'notyet', 'not built yet'));
     side.append(reveal(h('div', 'li ' + tclass(own), icon(name || mark), words), i + (mark === 'check' ? 3 : 0)));
@@ -386,13 +389,15 @@ SCENES['before-after'] = function (d, el) {
   const n = d.items.length, hub = d.plus[0];
   const make = (cls, heading) => {
     const box = h('div', 'netbox');
+    const names = [];
     const people = d.items.map((it, i) => {
-      const p = h('div', 'person ' + tclass(tone(it, cls === 'after' ? 'good' : 'mute')),
-        h('div', 'disc', iconOf(it) ? icon(iconOf(it)) : initials(it.text)), txt('div', 'label', it.text, 18, 'netlabel'));
-      box.append(p);
+      const t = tclass(tone(it, cls === 'after' ? 'good' : 'mute'));
+      const p = h('div', 'person ' + t, h('div', 'disc', iconOf(it) ? icon(iconOf(it)) : initials(it.text)));
+      names.push(txt('div', 'netname', it.text, 24, 'netlabel'));
+      box.append(p, names[i]);
       return p;
     });
-    return {box, people, side: h('div', 'netside ' + cls, txt('div', 'sidehead', heading, 18), box)};
+    return {box, people, names, side: h('div', 'netside ' + cls, txt('div', 'sidehead', heading, 18), box)};
   };
   const a = make('before', before), b = make('after', after);
   const core = h('div', 'hubnode', txt('div', 'label', hub.text, 18));
@@ -402,13 +407,25 @@ SCENES['before-after'] = function (d, el) {
   return () => {
     for (const side of [a, b]) {
       const W = side.box.offsetWidth, H = side.box.offsetHeight;
-      const rx = Math.min(W / 2 - 76, 200), top = 40, bottom = H - 64, ry = (bottom - top) / 2, cy = (top + bottom) / 2;
+      const D = side.people[0].offsetWidth, gap = 8;
       /* two people sit left and right; more start at the top */
       const start = n === 2 ? Math.PI : n === 4 ? -Math.PI * 3 / 4 : -Math.PI / 2;
-      const pts = side.people.map((p, i) => {
-        const ang = start + i * 2 * Math.PI / n;
-        const x = W / 2 + rx * Math.cos(ang), y = cy + ry * Math.sin(ang) * (n === 4 ? 1.25 : 1);
-        p.style.left = x + 'px'; p.style.top = y + 'px';
+      const angles = side.people.map((_, i) => start + i * 2 * Math.PI / n);
+      /* a name near the top or bottom of the ring goes above or below, the others go left or right */
+      const flat = angles.map(g => Math.abs(Math.sin(g)) < .6);
+      const beside = Math.max(0, ...side.names.map((x, i) => flat[i] ? x.offsetWidth : 0));
+      const tall = Math.max(...side.names.map(x => x.offsetHeight));
+      const rx = Math.min(W / 2 - D / 2 - gap - beside, 190);
+      const sins = angles.map(Math.sin), lo = Math.min(...sins), hi = Math.max(...sins);
+      const room = H - D - 2 * (tall + gap), ry = Math.min(room / Math.max(hi - lo, 1), 190);
+      const cy = H / 2 - ry * (lo + hi) / 2;
+      const pts = angles.map((g, i) => {
+        const x = W / 2 + rx * Math.cos(g), y = cy + ry * Math.sin(g), name = side.names[i];
+        side.people[i].style.left = x + 'px'; side.people[i].style.top = y + 'px';
+        const nw = name.offsetWidth, nh = name.offsetHeight;
+        const left = flat[i] ? (Math.cos(g) > 0 ? x + D / 2 + gap : x - D / 2 - gap - nw) : x - nw / 2;
+        const top = flat[i] ? y - nh / 2 : Math.sin(g) < 0 ? y - D / 2 - gap - nh : y + D / 2 + gap;
+        name.style.left = left + 'px'; name.style.top = top + 'px';
         return [x, y];
       });
       const w = wires(side.box);
@@ -416,9 +433,12 @@ SCENES['before-after'] = function (d, el) {
         /* everyone talks to everyone: bent lines, each bent its own way */
         let k = 0;
         for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++, k++) {
-          const [p, q] = [pts[i], pts[j]], bend = (k % 2 ? 1 : -1) * (26 + (k * 17) % 46);
+          const [p, q] = [pts[i], pts[j]], curve = 26 + (k * 17) % 46;
           const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1;
-          w.path(`M${p[0]} ${p[1]}Q${(p[0] + q[0]) / 2 - dy / len * bend} ${(p[1] + q[1]) / 2 + dx / len * bend} ${q[0]} ${q[1]}`, 'w-bad w-thin');
+          /* bend towards the middle of the ring, so that no line reaches a name outside it */
+          const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+          const bend = (-dy * (W / 2 - mx) + dx * (cy - my)) < 0 ? -curve : curve;
+          w.path(`M${p[0]} ${p[1]}Q${mx - dy / len * bend} ${my + dx / len * bend} ${q[0]} ${q[1]}`, 'w-bad w-thin');
         }
       } else {
         core.style.left = W / 2 + 'px'; core.style.top = cy + 'px';
@@ -442,7 +462,7 @@ SCENES.screen = function (d, el) {
     const m = (it.attrs.mark || '').trim().split(/[\s,]+/).map(Number), t = tone(it, it.attrs.mark ? 'bad' : 'accent');
     const words = h('div');
     if (it.attrs.value) words.append(txt('div', 'value', it.attrs.value, 30, 'fvalue'));
-    words.append(txt('div', 'label', it.text, 18, 'xlabel'));
+    words.append(txt('div', 'label', it.text, 24, 'xlabel'));
     if (it.detail) words.append(txt('div', 'detail', it.detail, 18, 'xdetail'));
     if (t === 'planned') words.append(h('div', 'notyet', 'not built yet'));
     const fact = h('div', 'fact ' + tclass(t));
@@ -473,7 +493,7 @@ SCENES.people = function (d, el) {
   const wrap = h('div', 'people'), row = h('div', 'persons' + (d.items.length < 4 ? ' few' : ''));
   d.items.forEach((it, i) => {
     const t = tone(it, 'accent'), name = iconOf(it);
-    const p = h('div', 'pp ' + tclass(t), h('div', 'disc', name ? icon(name) : initials(it.text)), txt('div', 'label', it.text, 18, 'nlabel'));
+    const p = h('div', 'pp ' + tclass(t), h('div', 'disc', name ? icon(name) : initials(it.text)), txt('div', 'label', it.text, 24, 'nlabel'));
     if (it.detail) p.append(txt('div', 'detail', it.detail, 18, 'ndetail'));
     row.append(reveal(p, i));
   });
@@ -481,7 +501,7 @@ SCENES.people = function (d, el) {
   if (d.plus.length) {
     const line = h('div', 'dates');
     d.plus.forEach((it, i) => {
-      const x = h('div', 'date ' + tclass(tone(it, 'accent')), txt('div', 'label', it.text, 18, 'dlabel'));
+      const x = h('div', 'date ' + tclass(tone(it, 'accent')), txt('div', 'label', it.text, 24, 'dlabel'));
       if (it.detail) x.append(txt('div', 'detail', it.detail, 18, 'ddetail'));
       line.append(reveal(x, d.items.length + i));
     });
@@ -542,7 +562,7 @@ const wide = el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
 function spills(box) {
   const b = box.getBoundingClientRect();
   for (const e of box.querySelectorAll('*')) {
-    if (e.ownerSVGElement || e.classList.contains('wires') || e.closest('.node,.person,.hubnode,.art svg')) continue;
+    if (e.ownerSVGElement || e.classList.contains('wires') || e.closest('.node,.person,.netname,.hubnode,.art svg')) continue;
     const r = e.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     if (r.bottom > b.bottom + 1 || r.top < b.top - 1 || r.right > b.right + 1 || r.left < b.left - 1) return true;
