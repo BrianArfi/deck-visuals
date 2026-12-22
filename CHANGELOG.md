@@ -8,6 +8,7 @@
 - Built-in words for 16 languages; Arabic and Hebrew decks run right to left.
 - A check that answers in text, with the line to fix.
 - Nothing you write can vanish: a field too many, an indented line, a plain line, a picture or a code block under a scene that does not draw it is refused, with the scenes that do.
+- A scene name from another tool gets the right one as the suggestion: `@cards` leads to `points`, `@stats` to `numbers`, `@cta` to `end`.
 - An attribute is read wherever it is clear: before the words (`- 40% | value=40 | of people`) or with spaces and no quotes (`via=sends data`).
 - Exports: `png`, `pdf`, `pptx` (pictures with notes), `notes`.
 - Presenter window on `P`, with a timer and the next slide. Its words are English or Indonesian, after `lang:`.

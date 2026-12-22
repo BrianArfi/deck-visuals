@@ -369,6 +369,15 @@ def test_an_error_brings_the_rules_of_its_scene():
     assert said.index('Did you mean "people"') < said.index('### @')
 
 
+def test_the_name_from_another_tool_leads_to_the_right_scene():
+    for word, scene in (('cards', 'points'), ('stats', 'numbers'), ('hero', 'title'), ('cta', 'end'), ('gantt', 'plan')):
+        with pytest.raises(deck.Problem) as caught:
+            deck.parse('# One\n@%s\n- a\n- b\n' % word)
+        assert 'Did you mean "%s"?' % scene in str(caught.value) and '### @%s' % scene in str(caught.value)
+    also = [w for k in deck.catalog()['kinds'].values() for w in k['also']]
+    assert len(also) == len(set(also)) and not set(also) & set(deck.catalog()['kinds'])
+
+
 @pytest.mark.parametrize('kind', list(CAT))
 def test_a_copied_example_builds_with_no_problem_in_both_themes(tmp_path, browser, kind):
     example = CAT[kind]['example']
