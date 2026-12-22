@@ -1668,3 +1668,126 @@ window.DECK = {
 };
 window.DECK.ready = start();
 })();
+
+/* ======== presenter window (key P): begin ======== */
+(function () {
+'use strict';
+const D = window.DECK, body = document.body, root = document.documentElement;
+const isPresenter = new URLSearchParams(location.search).has('presenter');
+const id = D.slides.length + '|' + D.data.slides.map(s => s.title).join('|');
+const send = (to, msg) => { if (to && !to.closed) to.postMessage(Object.assign({dv: 1, id}, msg), '*'); };
+const make = (cls, parent, text) => {
+  const e = document.createElement('div'); e.className = cls;
+  if (text) e.textContent = text;
+  parent.append(e); return e;
+};
+const onMessage = f => addEventListener('message', e => { if (e.data && e.data.dv === 1 && e.data.id === id) f(e.data, e.source); });
+let remote = false;                                   // true while we follow the other window
+const follow = n => { if (n !== D.cur) { remote = true; D.go(n); remote = false; } };
+
+function audience() {
+  let other = null, timer = 0, toast = null;
+  const tell = () => send(other, {say: 'state', cur: D.cur, theme: root.dataset.theme, black: body.classList.contains('black')});
+  function open() {
+    const url = location.href.split(/[?#]/)[0] + '?presenter&still#' + (D.cur + 1);
+    if (other && !other.closed) return other.focus();
+    const win = window.open(url, 'dv-presenter-' + location.pathname, 'width=1100,height=700');
+    if (win) { other = win; return; }
+    if (!toast) { toast = make('dv-toast', body, 'The browser blocked the presenter window. Allow pop-ups for this page and press P again.'); toast.setAttribute('role', 'alert'); }
+    clearTimeout(timer);
+    timer = setTimeout(() => { toast.remove(); toast = null; }, 3000);
+  }
+  addEventListener('keydown', e => {
+    if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !(e.target.closest && e.target.closest('input,textarea,[contenteditable]'))) { e.preventDefault(); open(); }
+    else setTimeout(tell, 0);                         // theme and black screen
+  });
+  onMessage((m, source) => {
+    other = source;
+    if (m.say === 'go') follow(m.cur);
+    if (m.say === 'black') body.classList.toggle('black');
+    tell();
+  });
+  D.onchange(() => { if (!remote) tell(); });
+}
+
+function presenter() {
+  const main = window.opener, slides = D.data.slides, total = slides.length;
+  const planned = slides.map(s => Math.max(0, parseFloat(s.opts.time) || 0));
+  const sum = planned.reduce((a, b) => a + b, 0), untimed = planned.filter(t => !t).length;
+  const rest = Math.max(0, (parseFloat(D.data.meta.minutes) || 0) * 60 - sum);
+  const each = planned.map(t => t || (untimed ? rest / untimed : 0));
+  const allowed = D.data.meta.minutes ? parseFloat(D.data.meta.minutes) * 60 : sum;
+  const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const store = 'dv-start-' + location.pathname;
+  let started = 0;
+  try { started = +sessionStorage.getItem(store) || 0; } catch (e) {}
+  const keep = t => { started = t; try { sessionStorage.setItem(store, t); } catch (e) {} };
+
+  ['show', 'grid', 'scroll', 'print', 'noting', 'black'].forEach(c => body.classList.remove(c));
+  body.classList.add('presenter', 'still');
+  document.getElementById('deck').style.transform = '';          // left over from the show
+  document.title = 'Presenter: ' + document.title;
+  const panel = make('dvp', body), nowBox = make('dvp-now', panel), side = make('dvp-side', panel);
+  const row = make('dvp-row', side), elapsed = make('dvp-elapsed', row), clock = make('dvp-clock', row);
+  const where = make('dvp-where', side), nextBox = make('dvp-next', side), label = make('dvp-label', side);
+  const reset = document.createElement('button');
+  reset.textContent = 'Reset timer'; side.append(reset);
+  const notes = make('dvp-notes', panel);
+  reset.onclick = () => { keep(0); tick(); reset.blur(); };
+
+  function place(cell, box) {
+    const r = box.getBoundingClientRect(), s = Math.min(r.width / 1280, r.height / 720);
+    Object.assign(cell.style, {left: r.left + 'px', top: r.top + 'px', width: 1280 * s + 'px', height: 720 * s + 'px'});
+    cell.style.setProperty('--s', s);
+  }
+  function draw() {
+    const next = D.cells[D.cur + 1];
+    D.cells.forEach(c => c.classList.toggle('dv-next', c === next));
+    where.textContent = `Slide ${D.cur + 1} of ${total}`;
+    label.textContent = next ? 'Next' : 'This is the last slide';
+    notes.textContent = slides[D.cur].notes || 'No notes on this slide.';
+    notes.scrollTop = 0;
+    tick();
+    place(D.cells[D.cur], nowBox);                    // after the texts, which move the boxes
+    if (next) place(next, nextBox);
+  }
+  function tick() {
+    const spent = started ? (Date.now() - started) / 1000 : 0;
+    const due = each.slice(0, D.cur + 1).reduce((a, b) => a + b, 0);
+    elapsed.textContent = clockText(spent) + (allowed ? ' / ' + clockText(allowed) : '');
+    elapsed.classList.toggle('late', !!due && spent > due + .5);
+    clock.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  }
+  onMessage((m, source) => {
+    if (source !== main || m.say !== 'state') return;
+    follow(m.cur);
+    root.dataset.theme = m.theme;
+    body.classList.toggle('dv-dark', m.black);
+  });
+  D.onchange(() => {
+    if (!started) keep(Date.now());                   // the timer starts with the first move
+    if (!remote) send(main, {say: 'go', cur: D.cur});
+    draw();
+  });
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'b' || k === 'B' || k === '.') send(main, {say: 'black'});
+    else if (['ArrowDown', 'ArrowUp'].includes(k)) D.go(D.cur + (k === 'ArrowDown' ? 1 : -1));
+    else if (!['Escape', 'f', 'F', 'n', 'N', 't', 'T'].includes(k)) return;   // the deck handles the rest
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  addEventListener('resize', draw);
+  matchMedia('(max-width:700px) and (orientation:portrait)').addEventListener('change', () => {
+    body.classList.remove('show', 'scroll'); draw();
+  });
+  setInterval(tick, 500);
+  setInterval(() => send(main, {say: 'hello'}), 700);  // finds the deck again after it was reloaded
+  send(main, {say: 'hello'});
+  draw();
+}
+
+D.ready.then(isPresenter ? presenter : audience);
+})();
+/* ======== presenter window: end ======== */

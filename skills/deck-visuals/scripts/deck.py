@@ -541,6 +541,25 @@ def scenes(a):
     return 0
 
 
+def export_commands(sub):
+    """png, pdf, pptx and notes. export.py is loaded only when one of them runs."""
+    def run(a):
+        import export
+        return export.run(a, sys.modules[__name__])
+    for name, about in (('png', 'slides as pictures'), ('pdf', 'one page per slide'),
+                        ('pptx', 'PowerPoint with notes'), ('notes', 'speaker script as markdown')):
+        p = sub.add_parser(name, help=about)
+        p.add_argument('file', help='a built deck.html, or deck.md')
+        p.add_argument('-o', '--out')
+        if name == 'png':
+            p.add_argument('--slides', help='like 2,5-7')
+            p.add_argument('--sheet', action='store_true', help='one picture of all slides')
+            p.add_argument('--size', default='1920x1080')
+        if name == 'pdf':
+            p.add_argument('--notes', action='store_true', help='speaker notes under each slide')
+        p.set_defaults(run=run)
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
@@ -572,6 +591,7 @@ def main(argv=None):
     p.add_argument('file')
     p.add_argument('-o', '--out')
     p.set_defaults(run=unpack)
+    export_commands(sub)
     a = ap.parse_args(argv)
     try:
         return a.run(a)
