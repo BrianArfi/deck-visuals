@@ -195,7 +195,7 @@ def parse(text):
     bad = outline.validate(doc, cat)
     meta = doc['meta']
     if meta.get('style', 'clean') not in STYLES:
-        bad.append('header: style "%s" is not known. Use: %s' % (meta['style'], ', '.join(STYLES)))
+        bad.append('header: style "%s" is not known.%s Use: %s' % (meta['style'], outline._near(meta['style'], STYLES), ', '.join(STYLES)))
     for pair in re.split(r',(?=\s*[a-z]+\s*=)', meta.get('words', '')) if meta.get('words') else []:
         key, eq, word = pair.partition('=')
         if not eq or key.strip() not in WORD_KEYS or not word.strip():
@@ -209,7 +209,7 @@ def parse(text):
         for it in b['items'] + b['plus']:
             a, where = it['attrs'], 'slide %d (line %d)' % (n, it['line'])
             if a.get('tone') and a['tone'] not in TONES:
-                bad.append('%s: tone="%s" is not known. Use: %s' % (where, a['tone'], ', '.join(TONES)))
+                bad.append('%s: tone="%s" is not known.%s Use: %s' % (where, a['tone'], outline._near(a['tone'], TONES), ', '.join(TONES)))
             if a.get('mark') and not re.match(r'^\s*[\d.]+([ ,]+[\d.]+){3}\s*$', a['mark']):
                 bad.append('%s: mark wants four numbers in percent: mark="x y w h"' % where)
         for spec in [it['attrs'].get('art') for it in b['items']] + [b['opts'].get('art')]:

@@ -321,3 +321,21 @@ def test_twelve_flat_tree_nodes_stand_in_two_large_columns(tmp_path, browser):
         parseFloat(getComputedStyle(l[0].querySelector('.label')).fontSize), l[0].offsetHeight]; })()''')
     assert cols == 2 and size >= 28 and tall >= 55
     assert tab.eval('DECK.check()') == []
+
+
+@pytest.mark.parametrize('lines,message', [
+    ('@system\n- App\n- Server | via=sends data', 'line 4: "via=sends data" is read as plain text: a value with a space needs quotes. Write: - Server | via="sends data"'),
+    ('@system\n- App\n- Server | icon=mic via=sends data', 'Write: - Server | icon=mic via="sends data"'),
+    ('@system\n- App\n- Server | vai=sends data', 'Write: - Server | via="sends data"'),
+    ('@system\n- App\n- Server | via="sends data', 'Write: - Server | via="sends data"'),
+    ('@tree\n- Site\n  - Dock\n    - Bay | tone=very bad', 'line 5: "tone=very bad"'),
+    ('@compare before=Old way\n- A\n- B', 'line 2: after @compare only key=value pairs, a value with a space in quotes. Write: @compare before="Old way"'),
+    ('@system\n- App\n- Server | vai=x', 'Did you mean "via"?'),
+    ('@numbers\n- Wait | valu="3"', 'Did you mean "value"?'),
+    ('@plan\nunti: day\n- A | 1\n- B | 2', 'Did you mean "unit"?'),
+    ('@points\n- A | tone=goood\n- B', 'Did you mean "good"?'),
+])
+def test_a_slip_names_the_line_and_the_fix(lines, message):
+    with pytest.raises(deck.Problem) as caught:
+        deck.parse('# This title says what the slide shows\n' + lines + '\n')
+    assert message in str(caught.value)
