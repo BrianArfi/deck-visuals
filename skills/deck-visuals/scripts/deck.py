@@ -49,6 +49,70 @@ def read(path):
         raise Problem('cannot read %s (%s). Give a UTF-8 text file.' % (path, type(exc).__name__))
 
 
+def number(text):
+    """The number in "1,100", "$4", "-3" or "25 min", or None."""
+    m = re.match(r'^\s*(?:[$€£¥]|Rp)?\s*(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(?:%|[A-Za-z/]{1,6})?\s*$', text or '')
+    return float(m.group(1).replace(',', '')) if m else None
+
+
+def named(items, name):
+    plain = lambda t: re.sub(r'\*\*|[*`]', '', t).strip().lower()
+    return [i for i, it in enumerate(items) if plain(it['text']) == plain(name)]
+
+
+def scene_rules(n, b):
+    """What the catalog cannot say: numbers, matching counts, names that must exist."""
+    out, kind, opts, items = [], b['kind'], b['opts'], b['items']
+    here = 'slide %d (line %d)' % (n, b['line'])
+
+    def need(ok, line, msg):
+        if not ok:
+            out.append('line %d: %s' % (line, msg))
+        return ok
+
+    def amount(text, line):
+        v = number(text)
+        good = v is not None and v >= 0 and not re.match(r'^\s*\d{1,3}(\.\d{3})+\s*$', text)
+        need(good, line, '"%s" is not a number this chart can draw: 0 or more, like 1100, 1,100 or 2.5' % text)
+        return v if good else 0
+
+    if kind in ('bars', 'lines', 'share') and opts.get('mark') and not named(items, opts['mark']):
+        out.append('%s: mark: "%s" is not one of the names' % (here, opts['mark']))
+    if kind == 'numbers':
+        for it in items:
+            a = it['attrs']
+            need(('value' in a) != ('from' in a or 'to' in a) and ('from' in a) == ('to' in a), it['line'],
+                 'a number wants value=, or from= and to=')
+            for k in ('from', 'to'):
+                if k in a:
+                    need(number(a[k]) is not None, it['line'], '%s="%s" is not a number' % (k, a[k]))
+            need(a.get('good', 'up') in ('up', 'down'), it['line'], 'good= is up or down')
+    elif kind == 'bars':
+        for it in items:
+            amount(it['detail'], it['line'])
+    elif kind == 'lines' and opts.get('x'):
+        xs = [x for x in opts['x'].split('|') if x.strip()]
+        if not 2 <= len(xs) <= 12:
+            out.append('%s: x: wants 2 to 12 labels split by |' % here)
+        for it in items:
+            values = it['detail'].split()
+            need(len(values) == len(xs), it['line'], 'this series has %d numbers, x: has %d labels' % (len(values), len(xs)))
+            for v in values:
+                amount(v, it['line'])
+    elif kind == 'share':
+        if opts.get('as', 'bar') not in ('bar', 'dots'):
+            out.append('%s: as: is bar or dots' % here)
+        total = sum(amount(it['detail'], it['line']) for it in items)
+        want = number(opts['total']) if opts.get('total') else (100 if opts.get('unit', '%') == '%' else None)
+        if opts.get('total') and want is None:
+            out.append('%s: total: wants a number' % here)
+        elif want is not None and abs(total - want) > max(.5 if want == 100 else 0, want * 1e-9):
+            out.append('%s: the parts add up to %g, not %g. Fix a number or set total:' % (here, total, want))
+        elif total <= 0:
+            out.append('%s: the parts add up to nothing' % here)
+    return out
+
+
 def parse(text):
     """The parsed deck with every slide given its scene, or Problem."""
     cat = catalog()
@@ -83,6 +147,7 @@ def parse(text):
             for it in b['items']:
                 if len(cols) != len([it['detail']] + it['more']):
                     bad.append('line %d: this row needs %d cells after its name' % (it['line'], len(cols)))
+        bad += scene_rules(n, b)
     if bad:
         raise Problem('\n'.join(bad[:20]) + ('\nand %d more' % (len(bad) - 20) if len(bad) > 20 else ''))
     return doc
@@ -190,8 +255,9 @@ def lint(doc):
         for it in b['items'] + b['plus']:
             cells += [it['text'], it['detail']] + it['more'] + [it['attrs'].get('value', '')]
         body = words(*cells, *b['text'], *[b['opts'].get(k, '') for k in
-                     ('number', 'label', 'detail', 'ask', 'columns', 'back', 'before', 'after', 'by')])
-        if body > (60 if b['kind'] == 'compare' else 40):
+                     ('number', 'label', 'detail', 'ask', 'columns', 'back', 'before', 'after', 'by',
+                      'x', 'center', 'rows', 'over')])
+        if body > (60 if b['kind'] in ('compare', 'table', 'lines') else 40):
             say('%d words besides title and notes, the room reads 40 at most: move words to the notes' % body)
         everything = ' '.join([b['title'], b['notes']] + cells + b['text'] + list(b['opts'].values()))
         left = re.search(r'\b(lorem|todo|tbd|xxx)\b', everything, re.I)

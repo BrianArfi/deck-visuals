@@ -52,6 +52,20 @@
     "example": "# The night shift counted 1,100 pallets twice\n@statement\nOne note about a damaged rack was not passed on."},
   "points": {"use": "a few separate facts, when no drawing fits", "items": [2, 6, "label | detail"],
     "opts": {}, "attrs": {"icon": "a name from the icon list"},
-    "example": "- Runs on the phones they have | nothing to buy | icon=phone\n- Audio is deleted | after 24 hours | icon=lock"}
+    "example": "- Runs on the phones they have | nothing to buy | icon=phone\n- Audio is deleted | after 24 hours | icon=lock"},
+  "numbers": {"use": "1 to 4 big numbers, alone or as a change", "items": [1, 4, "label | detail"],
+    "opts": {}, "attrs": {"value": "the number, like 61 or $4", "from": "the number before", "to": "the number after", "good": "down or up: which direction is good"},
+    "example": "- Minutes to read a handover | at Site 4 | from=25 to=6 good=down\n- Issues with an owner | two week test | from=40% to=96% good=up"},
+  "bars": {"use": "amounts against each other, to scale from zero", "items": [2, 10, "bar name | number"],
+    "opts": {"unit": "printed with every number, like min or $", "mark": "name of the one bar that matters"}, "attrs": {},
+    "example": "unit: min\nmark: Relay\n- Voice note | 25\n- Paper sheet | 18\n- Task app | 11\n- Relay | 6"},
+  "lines": {"use": "how numbers move over time", "items": [1, 4, "series name | numbers split by spaces"],
+    "opts": {"x": "2 to 12 labels along the bottom, split by |", "unit": "printed with the numbers", "mark": "name of the series that matters, default the first"},
+    "need": ["x"], "attrs": {},
+    "example": "x: Week 1 | Week 2 | Week 3 | Week 4\n- Site 4 | 7 6 3 1\n- Site 9 | 6 7 6 6"},
+  "share": {"use": "parts of one whole", "items": [2, 6, "part name | number | detail"],
+    "opts": {"as": "bar (default) or dots, a grid of 100", "total": "what the parts must add up to, without it they are percent and add up to 100", "unit": "printed with every number", "mark": "name of the part that matters, default the first"},
+    "attrs": {},
+    "example": "- Not passed on | 54 | said nowhere\n- Passed on late | 31 | after the shift began\n- Passed on in time | 15"}
 }
 }

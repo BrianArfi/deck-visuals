@@ -514,6 +514,183 @@ SCENES.people = function (d, el) {
   el.append(wrap);
 };
 
+/* ---------------- charts: to scale, from zero, every number printed */
+
+const num = v => parseFloat(String(v).replace(/[^\d.\-]/g, '')) || 0;
+const same = (a, b) => plain(a).trim().toLowerCase() === plain(b).trim().toLowerCase();
+const named = (items, name) => items.findIndex(it => name && same(it.text, name));
+const withUnit = (v, unit) => !unit ? v : /^([$€£¥]|Rp)$/.test(unit) ? unit + v : unit === '%' ? v + '%' : v + ' ' + unit;
+/* keep label centres at least `gap` apart and inside [lo, hi] */
+function apart(ys, gap, lo, hi) {
+  const order = ys.map((y, i) => i).sort((a, b) => ys[a] - ys[b]), out = [];
+  let at = lo - gap;
+  order.forEach(i => { at = out[i] = Math.max(ys[i], at + gap); });
+  at = hi + gap;
+  order.reverse().forEach(i => { at = out[i] = Math.min(out[i], at - gap); });
+  return out;
+}
+
+SCENES.numbers = function (d, el) {
+  const n = d.items.length, row = h('div', 'nums n' + n);
+  d.items.forEach((it, i) => {
+    const a = it.attrs, change = a.from != null && a.to != null;
+    const up = change && num(a.to) > num(a.from), flat = change && num(a.to) === num(a.from);
+    const t = a.tone || (change && a.good && !flat ? ((a.good === 'up') === up ? 'good' : 'bad') : 'accent');
+    const fig = h('div', 'fig');
+    if (change) {
+      const arrow = icon('arrow');
+      fig.append(txt('div', 'was', a.from, 30, 'was'), arrow, txt('div', 'now', a.to, 48, 'now'));
+    } else fig.append(txt('div', 'now', a.value, 48, 'now'));
+    const cell = h('div', 'numcell ' + tclass(t), fig, txt('div', 'label', it.text, 24, 'nmlabel'));
+    if (it.detail) cell.append(txt('div', 'detail', it.detail, 18, 'nmdetail'));
+    if (change && a.good) {
+      const dir = icon('arrow');
+      dir.style.transform = `rotate(${flat ? 0 : up ? -90 : 90}deg)`;
+      cell.append(h('div', 'dir', dir, txt('span', '', (a.good === 'down' ? 'lower' : 'higher') + ' is better', 18, 'nmdir')));
+    }
+    row.append(reveal(cell, i));
+  });
+  el.append(row);
+};
+
+SCENES.bars = function (d, el) {
+  const n = d.items.length, max = Math.max(...d.items.map(it => num(it.detail))) || 1;
+  const across = n > 8 || d.items.some(it => plain(it.text).length > 16);
+  const pick = named(d.items, d.opts.mark);
+  const box = h('div', 'bars ' + (across ? 'across' : 'up') + ' n' + n);
+  const longest = Math.max(...d.items.map(it => plain(it.text).length));
+  box.style.setProperty('--names', Math.min(440, Math.max(140, longest * 13 + 30)) + 'px');
+  d.items.forEach((it, i) => {
+    const v = num(it.detail), part = v / max * 100;
+    const t = it.attrs.tone || (pick < 0 || i === pick ? 'accent' : 'mute');
+    const fill = h('i', 'fill'), value = txt('div', 'val', withUnit(it.detail, d.opts.unit), 24, 'bval');
+    fill.dataset.v = v;
+    if (across) { fill.style.width = part + '%'; value.style.insetInlineStart = `calc(${part}% + 14px)`; }
+    else { fill.style.height = part + '%'; value.style.bottom = `calc(${part}% + 8px)`; }
+    const bar = h('div', 'bar ' + tclass(t) + (i === pick ? ' marked' : ''), h('div', 'plot', h('div', 'scale', fill, value)),
+      txt('div', 'name', it.text, 24, 'bname'));
+    box.append(reveal(bar, i));
+  });
+  el.append(box);
+};
+
+SCENES.lines = function (d, el) {
+  const xs = d.opts.x.split('|').map(t => t.trim()), series = d.items.map(it => it.detail.trim().split(/\s+/));
+  const W = 1152, H = Math.min(430, el.clientHeight - 30 || 430), L = 78, R = 250, T = 30, B = 44;
+  const max = Math.max(...series.flat().map(num)) || 1;
+  const rough = max / 4, mag = Math.pow(10, Math.floor(Math.log10(rough)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= rough), top = Math.ceil(max / step - 1e-9) * step;
+  const X = i => L + i * (W - L - R) / (xs.length - 1), Y = v => H - B - v / top * (H - B - T);
+  const flip = x => RTL ? W - x : x;
+  const box = h('div', 'linechart'), svg = svgBox(W, H);
+  box.style.height = H + 'px';
+  box.append(svg);
+  const put = (node, x, y, ax) => {   // ax: which side of x the text sits on
+    node.style.top = y + 'px';
+    node.style.left = flip(x) + 'px';
+    node.style.transform = `translate(${ax === 'mid' ? -50 : (ax === 'end') !== RTL ? -100 : 0}%,-50%)`;
+    box.append(node);
+    return node;
+  };
+  for (let v = 0; v <= top + step / 2; v += step) {
+    svg.append(s('path', {d: `M${flip(L)} ${Y(v)}H${flip(W - R)}`, class: v ? 'grid-line' : 'base-line'}));
+    put(txt('div', 'tick', withUnit((+v.toFixed(6)).toLocaleString('en-US'), d.opts.unit), 18, 'tick'), L - 30, Y(v), 'end');
+  }
+  const every = Math.ceil(xs.length / 8);
+  xs.forEach((x, i) => { if ((xs.length - 1 - i) % every === 0) put(txt('div', 'xlab', x, 18, 'xlab'), X(i), H - 14, 'mid'); });
+  const pick = Math.max(0, named(d.items, d.opts.mark));
+  const ends = apart(series.map(vs => Y(num(vs[vs.length - 1]))), 34, T, H - B);
+  series.map((vs, i) => i).sort((a, b) => (a === pick) - (b === pick)).forEach(i => {
+    const vs = series[i], t = d.items[i].attrs.tone || (i === pick ? 'accent' : 'mute'), on = i === pick;
+    const g = s('g', {class: 'series ' + tclass(t) + (on ? ' marked' : ''), 'data-name': plain(d.items[i].text)});
+    g.append(s('path', {d: 'M' + vs.map((v, k) => `${flip(X(k))} ${Y(num(v))}`).join('L'), class: 'line'}));
+    vs.forEach((v, k) => {
+      g.append(s('circle', {cx: flip(X(k)), cy: Y(num(v)), r: on ? 6 : 4, 'data-v': num(v)}));
+      if (on && k < vs.length - 1 && (vs.length <= 8 || k % every === 0)) {
+        const low = k > 0 && num(vs[k - 1]) > num(v) && num(vs[k + 1]) > num(v);
+        put(txt('div', 'pv ' + tclass(t), v, 18, 'pv'), X(k), Y(num(v)) + (low ? 20 : -20), 'mid');
+      }
+    });
+    svg.append(g);
+    const last = vs[vs.length - 1];
+    const end = txt('div', 'endlab ' + tclass(t), `${d.items[i].text} **${withUnit(last, d.opts.unit)}**`, 24, 'endlab');
+    put(end, X(xs.length - 1) + 18, ends[i], 'start').style.maxWidth = (R - 20) + 'px';
+  });
+  el.append(box);
+};
+
+SCENES.share = function (d, el) {
+  const n = d.items.length, vals = d.items.map(it => num(it.detail));
+  const total = d.opts.total ? num(d.opts.total) : vals.reduce((a, b) => a + b, 0);
+  const unit = d.opts.unit || (d.opts.total ? '' : '%');
+  const pick = named(d.items, d.opts.mark), lead = pick < 0 ? 0 : pick;
+  let shade = 0;
+  const tones = d.items.map((it, i) => it.attrs.tone || (i === lead ? 'accent' : 'mute'));
+  const paint = d.items.map((it, i) => tones[i] === 'mute'
+    ? `color-mix(in srgb,var(--mute) ${[62, 40, 25, 52, 32][shade++ % 5]}%,var(--bg))` : 'var(--tone)');
+  const label = (it, i) => {
+    const x = h('div', 'part ' + tclass(tones[i]), txt('div', 'val', withUnit(it.detail, unit), 30, 'shval'),
+      txt('div', 'label', it.text, 24, 'shlabel'));
+    if (it.more[0]) x.append(txt('div', 'detail', it.more[0], 18, 'shdetail'));
+    return reveal(x, i);
+  };
+  const dots = d.opts.as === 'dots';
+  const box = h('div', 'share ' + (dots ? 'dots' : 'onebar'));
+  el.append(box);
+  if (!dots) {
+    const bar = h('div', 'whole'), labels = h('div', 'parts');
+    const segs = d.items.map((it, i) => {
+      const seg = h('i', tclass(tones[i]));
+      seg.style.width = vals[i] / total * 100 + '%';
+      seg.style.background = paint[i];
+      seg.dataset.v = vals[i];
+      bar.append(seg);
+      return seg;
+    });
+    const texts = d.items.map(label);
+    labels.append(...texts);
+    box.append(bar, labels);
+    return () => {
+      const w = wires(box);
+      segs.forEach((seg, i) => {
+        const a = rel(seg, box), b = rel(texts[i], box), y = a.b + 16 + (b.y - a.b - 32) / 2;
+        w.path(`M${a.cx} ${a.b + 6}V${y}H${b.cx}V${b.y - 6}`, 'w-strong');
+      });
+    };
+  }
+  /* 100 dots, rounded so that they add up to 100 */
+  const exact = vals.map(v => v / total * 100), count = exact.map(Math.floor);
+  exact.map((v, i) => [v - count[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - count.reduce((a, b) => a + b, 0))
+    .forEach(([, i]) => count[i]++);
+  const P = Math.min(420, el.clientHeight - 30 || 420), st = P / 10, grid = svgBox(P, P), rows = [];
+  let at = 0;
+  count.forEach((c, i) => {
+    const g = s('g', {class: tclass(tones[i]), 'data-count': c});
+    const first = at;
+    for (let k = 0; k < c; k++, at++) {
+      const col = at % 10;
+      const dot = s('circle', {cx: ((RTL ? 9 - col : col) + .5) * st, cy: (Math.floor(at / 10) + .5) * st, r: st * .38});
+      dot.style.fill = paint[i];
+      g.append(dot);
+    }
+    rows.push((Math.floor(first / 10) + Math.floor(Math.max(first, at - 1) / 10) + 1) / 2 * st);
+    grid.append(g);
+  });
+  const side = h('div', 'side');
+  side.style.height = P + 'px';
+  const gap = Math.min(P / n, 104), ys = apart(rows, gap, gap / 2, P - gap / 2);
+  const texts = d.items.map(label);
+  texts.forEach((x, i) => { x.style.top = ys[i] + 'px'; side.append(x); });
+  box.append(grid, side);
+  return () => {
+    const w = wires(box), g = rel(grid, box);
+    texts.forEach((x, i) => {
+      const b = rel(x, box), from = RTL ? g.x - 8 : g.r + 8, to = RTL ? b.r + 12 : b.x - 12, mid = (from + to) / 2;
+      w.path(`M${from} ${g.y + rows[i]}H${mid}L${to} ${b.cy}`, 'w-strong');
+    });
+  };
+};
+
 /* ---------------------------------------------------------------- building the slides */
 
 const deck = document.getElementById('deck');

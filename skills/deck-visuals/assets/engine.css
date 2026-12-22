@@ -267,6 +267,81 @@ code{font-family:var(--mono);font-size:.92em;background:var(--mute-tint);border-
 .ask em,.ask code{color:inherit;background:none}
 :root[dir=rtl] .ask svg{transform:scaleX(-1)}
 
+/* ---------------- numbers */
+.nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start;column-gap:28px}
+.numcell{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;background:var(--tint);border-radius:var(--radius);
+  padding:36px 20px;min-height:400px;justify-content:center;align-self:stretch}
+.fig{display:flex;align-items:center;justify-content:center;gap:28px;align-self:stretch;min-width:0;color:var(--tone)}
+.fig .now,.fig .was{line-height:1.05;font-weight:770;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig .now{font-size:168px}
+.fig .was{font-size:72px;color:var(--mute);font-weight:650}
+.fig>svg{width:56px;height:56px;flex:none;color:var(--mute)}
+:root[dir=rtl] .fig>svg{transform:scaleX(-1)}
+.nums.n2 .fig{gap:16px}.nums.n2 .fig .now{font-size:128px}.nums.n2 .fig .was{font-size:60px}.nums.n2 .fig>svg{width:40px;height:40px}
+.nums.n3 .fig,.nums.n4 .fig{flex-direction:column;gap:6px}
+.nums.n3 .fig .now{font-size:112px}.nums.n4 .fig .now{font-size:88px}
+.nums.n3 .fig .was,.nums.n4 .fig .was{font-size:48px}
+.nums.n3 .fig>svg,.nums.n4 .fig>svg{width:36px;height:36px;transform:rotate(90deg)}
+.numcell .label{font-size:32px;line-height:1.25;font-weight:700;margin-top:20px;align-self:stretch;text-wrap:balance}
+.numcell .detail{font-size:22px;line-height:1.4;color:var(--mute);margin-top:6px;align-self:stretch;text-wrap:balance}
+.dir{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:20px;line-height:26px;color:var(--mute);align-self:stretch}
+.dir svg{width:22px;height:22px;flex:none;color:var(--tone)}
+
+/* ---------------- bars */
+.bars{width:100%;height:100%;max-height:430px;display:grid}
+.bars .bar{display:flex;min-width:0;min-height:0}
+.bars .plot{position:relative;min-width:0}
+.bars .scale{position:absolute}
+.bars .fill{position:absolute;background:var(--tone);display:block}
+.bar.t-mute .fill{background:color-mix(in srgb,var(--mute) 45%,var(--bg))}
+.bars .val{position:absolute;font-size:30px;line-height:1.2;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--tone)}
+.bars .name{font-size:26px;line-height:1.25;font-weight:600}
+.bars.up{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:28px}
+.up.n2,.up.n3{grid-auto-columns:minmax(0,300px);justify-content:center;column-gap:64px}
+.up .bar{flex-direction:column}
+.up .plot{flex:1;border-bottom:2px solid var(--mute)}
+.up .scale{inset:46px 0 0}
+.up .fill{bottom:0;left:8%;right:8%;border-radius:8px 8px 0 0}
+.up .val{left:0;right:0;text-align:center}
+.up .name{text-align:center;padding-top:12px;height:78px;flex:none;text-wrap:balance}
+.bars.across{grid-auto-rows:minmax(0,1fr);row-gap:10px}
+.across .bar{flex-direction:row;align-items:stretch;max-height:110px}
+.across .name{order:-1;line-height:1.15;width:var(--names);flex:none;align-self:center;padding-inline-end:20px;text-align:end}
+.across .plot{flex:1;border-inline-start:2px solid var(--mute)}
+.across .scale{inset-block:0;inset-inline:0 180px}
+.across .fill{top:12%;bottom:12%;inset-inline-start:0;border-start-end-radius:8px;border-end-end-radius:8px}
+.across .val{top:50%;transform:translateY(-50%);max-width:170px}
+
+/* ---------------- lines */
+.linechart{position:relative;width:1152px;flex:none}
+.linechart>svg{position:absolute;left:0;top:0}
+.linechart>div{position:absolute;width:max-content;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid-line{stroke:var(--line);stroke-width:1.25;fill:none}
+.base-line{stroke:var(--mute);stroke-width:2;fill:none}
+.series .line{fill:none;stroke:var(--tone);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.series circle{fill:var(--tone)}
+.series.marked .line{stroke-width:5.5}
+.series.t-mute{opacity:.75}
+.tick,.xlab{font-size:18px;line-height:24px;color:var(--mute)}
+.pv{font-size:22px;line-height:26px;font-weight:700;color:var(--tone)}
+.endlab{font-size:24px;line-height:30px;color:var(--tone);font-weight:550}
+
+/* ---------------- share */
+.share{position:relative;width:100%}
+.share.onebar{display:flex;flex-direction:column;justify-content:center;height:100%;max-height:420px}
+.whole{display:flex;height:170px;gap:4px;flex:none}
+.whole i{display:block;min-width:2px;border-radius:6px}
+.parts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:24px;margin-top:80px;text-align:center}
+.part{min-width:0}
+.part .val{font-size:56px;line-height:1.1;font-weight:760;letter-spacing:-.025em;color:var(--tone);white-space:nowrap}
+.part .label{font-size:28px;line-height:1.25;font-weight:680;text-wrap:balance}
+.part .detail{font-size:20px;line-height:1.35;color:var(--mute)}
+.share.dots{display:flex;align-items:center;justify-content:center;gap:120px}
+.share.dots .side{position:relative;width:520px}
+.share.dots .part{position:absolute;left:0;right:0;transform:translateY(-50%);display:grid;grid-template-columns:170px minmax(0,1fr);column-gap:20px;align-items:center}
+.share.dots .part .val{grid-row:span 2;font-size:48px}
+.share.dots .part .label{font-size:26px}
+
 /* ---------------- the show */
 body.show,body.laying{overflow:hidden;height:100vh}
 #stage{position:fixed;inset:0;overflow:hidden}
