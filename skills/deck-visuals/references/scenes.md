@@ -9,7 +9,7 @@ Made from `assets/scenes.json` by `deck.py scenes --write`. Do not edit by hand.
 **Every item:** `tone=` bad (pain, cost), accent (does the work), good (live today), planned (not built yet), mute (old way).
 
 ### @title
-the first slide. `by:` speaker, team or date line. `art:` one illustration at the side, see art values.
+the first slide. a plain line is the text under the title. `by:` speaker, team or date line. `art:` one illustration at the side, see art values.
 
 ```
 # Relay: hand over a shift in 90 seconds
@@ -92,7 +92,7 @@ ask: Approve the pilot today
 ```
 
 ### @statement
-one sentence that must land. `number:` big number beside the sentence. `label:` what the number counts. `tone:` colour of the number.
+one sentence that must land. a plain line is the text under the title. `number:` big number beside the sentence. `label:` what the number counts. `tone:` colour of the number.
 
 ```
 # The night shift counted 1,100 pallets twice
@@ -291,7 +291,7 @@ now: The pilot
 ```
 
 ### @image
-one picture over the whole slide with the title on it. `![alt](file)`.
+one picture over the whole slide with the title on it. `![alt](file)`. a plain line is the text under the title.
 
 ```
 ![A shift lead at dock 3](dock.jpg)
@@ -299,7 +299,7 @@ Dock 3 at shift change
 ```
 
 ### @split
-a few words on one side, a picture or drawing on the other. `-` 0 to 4 point | detail. `art:` see art values, when there is no image. `icon=` a name from the icon list.
+a few words on one side, a picture or drawing on the other. `-` 0 to 4 point | detail. a plain line is the text under the title. `art:` see art values, when there is no image. `icon=` a name from the icon list.
 
 ```
 art: clock:25 min
@@ -321,7 +321,7 @@ def handover(notes):
 ~~~
 
 ### @end
-the last slide: what you ask for, how to reach you, a QR code. `-` 0 to 4 contact line | detail. `qr:` a link drawn as a QR code, at most 213 bytes. `icon=` a name from the icon list.
+the last slide: what you ask for, how to reach you, a QR code. `-` 0 to 4 contact line | detail. a plain line is the text under the title. `qr:` a link drawn as a QR code, at most 213 bytes. `icon=` a name from the icon list.
 
 ```
 - Join the pilot | two docks, four weeks | icon=check

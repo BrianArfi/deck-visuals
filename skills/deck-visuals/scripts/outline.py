@@ -253,6 +253,10 @@ def parse(text):
 #                       "attrs": {"icon": "a name from the icon list"},
 #                       "need":  ["number"],
 #                       "example": "- Question\n- Meeting\nnumber: 3 hours"}}}
+#
+# Nothing that is written may vanish, so a kind also says what else it draws: "draws" (text, image, code;
+# "all" holds the default), "kids" for indented lines, "rest" when every further field is drawn too. The
+# pattern of its items says how many fields are seen: "step | detail" is two, "cell" in it is any number.
 
 def _near(word, options):
     hit = difflib.get_close_matches(word, list(options), 1, 0.6)
@@ -261,6 +265,34 @@ def _near(word, options):
 
 def _allowed(spec, common, field):
     return dict(common.get(field) or {}, **(spec.get(field) or {}))
+
+
+def _unseen(kind, spec, kinds, common, b, where):
+    """What stands in the text and would not be in the result."""
+    out = []
+    for field, mark in (('items', '-'), ('plus', '+')):
+        what = (list(spec.get(field) or [0, 0, '']) + [''])[2]
+        room = 0 if spec.get('rest') or 'cell' in what else max(2, sum('=' not in part for part in what.split('|')))
+        for item in b[field]:
+            if item['kids'] and not spec.get('kids'):
+                out.append('line %d: @%s does not show indented lines. Put the words in the line above, after " | ", or give them a "%s" line'
+                           % (item['kids'][0]['line'], kind, mark))
+            for it in _walk(item) if spec.get('kids') else [item]:
+                lost = [c for c in ([it['text'], it['detail']] + it['more'])[room:] if c]
+                if room and lost:
+                    out.append('line %d: @%s shows %d fields, "%s" would not be seen. Join it to the field before it, or cut it'
+                               % (it['line'], kind, room, lost[0][:60]))
+    draws = spec.get('draws', common.get('draws') or [])
+    for field, name in (('images', 'image'), ('code', 'code'), ('text', 'text')):
+        if not b[field] or name in draws or name in (spec.get('need') or []):
+            continue
+        does = [k for k, s in kinds.items() if name in (s.get('draws') or []) + (s.get('need') or [])]
+        if name == 'text':
+            out.append('%s: @%s does not show the plain line "%s": make it a "- " line or a "> " note' % (where, kind, b['text'][0][:60]))
+        else:
+            out.append('line %d: @%s does not show %s. These do: %s' % (
+                b[field][0]['line'], kind, 'a picture' if name == 'image' else 'a ``` block', ', '.join('@' + k for k in does)))
+    return out
 
 
 def validate(doc, catalog, default_kind=None, noun='slide'):
@@ -307,6 +339,7 @@ def validate(doc, catalog, default_kind=None, noun='slide'):
                         if k not in attrs:
                             out.append('line %d: @%s items have no "%s=".%s' % (
                                 it['line'], kind, k, _near(k, attrs) or ' Known: ' + ', '.join(sorted(attrs))))
+        out += _unseen(kind, spec, kinds, common, b, where)
         for k in spec.get('need') or []:
             if k in ('image', 'code', 'text'):
                 if not b[{'image': 'images', 'code': 'code', 'text': 'text'}[k]]:
@@ -345,6 +378,8 @@ def reference(catalog, only=None):
         for k in need:
             if k in ('image', 'code', 'text'):
                 parts.append({'image': '`![alt](file)`', 'code': '``` block', 'text': 'a line of text'}[k])
+        if 'text' in (spec.get('draws') or []) and 'text' not in need:
+            parts.append('a plain line is the text under the title')
         parts += ['`%s:` %s%s' % (k, v, ' (required)' if k in need else '') for k, v in (spec.get('opts') or {}).items()]
         parts += ['`%s=` %s' % kv for kv in (spec.get('attrs') or {}).items()]
         out.append('### @%s\n%s. %s.' % (name, spec['use'], '. '.join(parts)))

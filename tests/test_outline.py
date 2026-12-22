@@ -102,6 +102,39 @@ def test_validate_names_the_line_and_the_fix():
     assert outline.validate(good, CATALOG) == []
 
 
+SEEN = {'all': {'draws': []}, 'kinds': {
+    'flow': {'use': 'steps', 'items': [1, 6, 'step | detail'], 'plus': [0, 3, 'chip: label | detail']},
+    'share': {'use': 'parts', 'items': [1, 6, 'part | value | detail | tone=']},
+    'loop': {'use': 'a circle', 'items': [1, 6, 'one step']},
+    'table': {'use': 'cells', 'items': [1, 6, 'row name | cell | cell']},
+    'faq': {'use': 'answers', 'items': [1, 6, 'question | answer'], 'rest': True, 'kids': True},
+    'title': {'use': 'first', 'draws': ['text']},
+    'screen': {'use': 'proof', 'need': ['image'], 'items': [0, 3, 'fact']},
+    'code': {'use': 'a terminal', 'need': ['code']}}}
+
+
+@pytest.mark.parametrize('text, told', [
+    ('@flow\n- a | b | c', 'line 3: @flow shows 2 fields, "c" would not be seen'),
+    ('@flow\n- a\n+ b | c | d', 'line 4: @flow shows 2 fields, "d" would not be seen'),
+    ('@loop\n- a | b | c', '@loop shows 2 fields'),
+    ('@share\n- a | 1 | b | c', '@share shows 3 fields, "c"'),
+    ('@flow\n- a\n  - b', 'line 4: @flow does not show indented lines'),
+    ('@flow\nplain words\n- a', '@flow does not show the plain line "plain words"'),
+    ('@flow\n- a\n![x](y.png)', 'line 4: @flow does not show a picture. These do: @screen'),
+    ('@flow\n- a\n```\nx\n```', 'line 4: @flow does not show a ``` block. These do: @code'),
+])
+def test_nothing_that_is_written_vanishes(text, told):
+    got = outline.validate(outline.parse('# T\n' + text), SEEN)
+    assert len(got) == 1 and told in got[0], got
+
+
+@pytest.mark.parametrize('text', [
+    '@flow\n- a | b\n+ c | d', '@share\n- a | 1 | b', '@table\n- a | 1 | 2 | 3 | 4', '@faq\n- a | b | c | d\n  - more\n    - deeper',
+    '@title\nplain words', '@screen\n![x](y.png)\n- a | b', '@code\n```\nx\n```', '@flow\n- a |  | \n> a note'])
+def test_what_a_kind_draws_is_taken(text):
+    assert outline.validate(outline.parse('# T\n' + text), SEEN) == []
+
+
 def test_reference_is_generated():
     page = outline.reference(CATALOG)
     assert '### @loop' in page and '(required)' in page and '3 to 6' in page
