@@ -282,3 +282,42 @@ def test_built_in_words_follow_the_language(tmp_path, browser, header, seen):
     shown = tab.eval('document.getElementById("deck").textContent')
     for word in seen:
         assert word in shown
+
+
+def opened(tmp_path, browser, text):
+    page, _ = deck.render(text, tmp_path)
+    (tmp_path / 'd.html').write_text(page, encoding='utf-8', newline='\n')
+    tab = browser.tab(1280, 720)
+    tab.goto((tmp_path / 'd.html').as_uri() + '?still')
+    tab.eval('DECK.ready')
+    return tab
+
+
+@pytest.mark.parametrize('lang', ['en', 'ar'])
+def test_close_matrix_points_do_not_cover_each_other(tmp_path, browser, lang):
+    points = [(50, 50), (51, 51), (52, 49), (50, 48), (49, 52), (96, 97), (95, 95), (3, 2)]
+    lines = ''.join('- Option number %d | some words about it | x=%d | y=%d\n' % (i, x, y) for i, (x, y) in enumerate(points))
+    tab = opened(tmp_path, browser, '---\nlang: %s\n---\n# Where each of the eight options stands\n@matrix\n'
+                 'across: low | high\nup: low | high\n%s' % (lang, lines))
+    covered, moved, side = tab.eval('''(() => { const S = DECK.slides[0];
+      const all = q => [...S.querySelectorAll(q)].map(e => e.getBoundingClientRect());
+      const words = all('.pt .words'), dots = all('.pt i'), hit = (a, b) =>
+        a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+      let n = 0;
+      words.forEach((w, i) => { words.forEach((o, j) => { if (j > i && hit(w, o)) n++; });
+        dots.forEach((o, j) => { if (j !== i && hit(w, o)) n++; }); });
+      const field = S.querySelector('.field').getBoundingClientRect(), axis = S.querySelector('.yaxis').getBoundingClientRect();
+      return [n, S.querySelectorAll('.pt .lead').length, field.left - axis.right]; })()''')
+    assert covered == 0 and moved > 0
+    assert 0 <= side < 60          # the labels of the vertical axis stand beside the axis line
+    assert tab.eval('DECK.check()') == []
+
+
+def test_twelve_flat_tree_nodes_stand_in_two_large_columns(tmp_path, browser):
+    tab = opened(tmp_path, browser, '# Twelve teams report to the site\n@tree\n'
+                 + ''.join('- Team %d | dock %d\n' % (i, i) for i in range(1, 13)))
+    cols, size, tall = tab.eval('''(() => { const l = [...DECK.slides[0].querySelectorAll('.leaf')];
+      return [new Set(l.map(e => Math.round(e.getBoundingClientRect().left))).size,
+        parseFloat(getComputedStyle(l[0].querySelector('.label')).fontSize), l[0].offsetHeight]; })()''')
+    assert cols == 2 and size >= 28 and tall >= 55
+    assert tab.eval('DECK.check()') == []

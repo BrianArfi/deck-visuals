@@ -498,6 +498,9 @@ code{font-family:var(--mono);font-size:.92em;background:var(--mute-tint);border-
 .matrix .end{font-size:24px;line-height:1.25;font-weight:700;color:var(--mute)}
 .yaxis{display:flex;flex-direction:column;justify-content:space-between;text-align:end;min-width:0}
 .xaxis{grid-column:2;display:flex;justify-content:space-between;gap:40px;direction:ltr}
+html[dir=rtl] .matrix{direction:ltr}
+html[dir=rtl] .matrix .words,html[dir=rtl] .matrix .end{direction:rtl}
+.pt .lead{position:absolute;left:0;top:-1px;height:2px;background:var(--mute);opacity:.6;transform-origin:0 50%}
 .pt{position:absolute;width:0;height:0}
 .pt i{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--mute)}
 .pt .words{position:absolute;left:20px;top:-15px;width:max-content;max-width:250px}
@@ -547,6 +550,12 @@ code{font-family:var(--mono);font-size:.92em;background:var(--mute-tint);border-
 .leaf.l0{background:var(--tint);border-width:3px;padding:18px}
 .leaf .label{font-size:28px;line-height:1.2;font-weight:700}
 .leaf .detail{font-size:20px;line-height:1.25;color:var(--mute)}
+.tree.flat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);justify-content:center;align-content:center;gap:12px 28px}
+.tree.flat.one{grid-template-columns:640px}
+.tree.flat.two{grid-template-columns:repeat(2,520px)}
+.tree.flat .branch,.tree.flat .spot{display:block}
+.tree.flat .leaf{padding:6px 24px}
+.tree.flat .leaf .label{font-size:30px}
 .tree.dense,.tree.dense .kids{gap:4px}
 .tree.dense .leaf{padding:0 14px;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px}
 .tree.dense .leaf .label{font-size:24px}

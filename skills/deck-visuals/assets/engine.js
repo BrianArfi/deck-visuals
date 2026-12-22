@@ -1083,23 +1083,46 @@ SCENES.matrix = function (d, el) {
   el.append(h('div', 'matrix',
     h('div', 'yaxis', txt('div', 'end', high, 24, 'mxend'), txt('div', 'end', low, 24, 'mxend')),
     plot, h('div', 'xaxis', txt('div', 'end', left, 24, 'mxend'), txt('div', 'end', right, 24, 'mxend'))));
-  /* two names that land on each other are moved apart, the points stay where they are */
+  /* Names never cover each other or a point: each one takes the nearest free place, the point stays
+     where it is true, and a thin line leads to a name that had to move. */
   return () => {
-    const done = [], floor = plot.clientHeight - 2;
-    const meets = (a, o) => a.x < o.r && a.r > o.x && a.y < o.b && a.y + a.h > o.y;
-    dots.map(p => p.querySelector('.words')).map(w => [w, rel(w, plot)]).sort((a, b) => a[1].y - b[1].y)
-      .forEach(([w, r]) => {
-        const box = {x: r.x, r: r.r, y: r.y, h: r.h, w, from: r.y};
-        done.forEach(o => { if (meets(box, o)) box.y = o.b + 2; });
-        box.b = box.y + box.h;
-        done.push(box);
-      });
-    /* then from the bottom up, so that no name falls below the plot */
-    done.slice().reverse().forEach((a, i, all) => {
-      a.y = Math.min(a.y, floor - a.h);
-      all.slice(0, i).forEach(o => { if (meets(a, o)) a.y = o.y - a.h - 2; });
-      a.b = a.y + a.h;
-      a.w.style.marginTop = (a.y - a.from) + 'px';
+    const W0 = plot.clientWidth, H = plot.clientHeight;
+    const at = d.items.map(it => ({x: num(it.attrs.x) / 100 * W0, y: (100 - num(it.attrs.y)) / 100 * H}));
+    const hits = (a, o) => Math.max(0, Math.min(a.r, o.r) - Math.max(a.x, o.x)) * Math.max(0, Math.min(a.b, o.b) - Math.max(a.y, o.y));
+    const rings = at.map((p, i) => { const k = i === picked ? 18 : 12; return {x: p.x - k, r: p.x + k, y: p.y - k, b: p.y + k}; });
+    const taken = [];
+    const order = at.map((p, i) => i).sort((a, b) => (b === picked) - (a === picked) || at[a].y - at[b].y || at[a].x - at[b].x);
+    order.forEach(i => {
+      const dot = dots[i], words = dot.querySelector('.words'), p = at[i], gap = i === picked ? 30 : 20;
+      const size = rel(words, plot), flipped = dot.classList.contains('flip');
+      let best = null;
+      for (let step = 0; step <= 32 && !(best && best.cost <= step * 8); step++) {
+        for (const dy of step ? [step * 8, -step * 8] : [0]) {
+          for (const dx of [0, 40, 90, 150]) {
+            for (const flip of [flipped, !flipped]) {
+              const x = flip ? p.x - gap - dx - size.w : p.x + gap + dx, y = p.y - 15 + dy;
+              const box = {x: x - 3, r: x + size.w + 3, y, b: y + size.h + 2};
+              const out = x < 0 || x + size.w > W0 + 4 || y < -16 || y + size.h > H - 2;
+              let over = out ? 1e6 : 0;
+              taken.forEach(o => { over += hits(box, o); });
+              rings.forEach((o, j) => { if (j !== i) over += hits(box, o); });
+              const cost = Math.abs(dy) + dx * 1.2 + (flip !== flipped ? 24 : 0) + (over ? 1e4 + over : 0);
+              if (!best || cost < best.cost) best = {cost, dx, dy, flip, box};
+            }
+          }
+        }
+      }
+      taken.push(best.box);
+      dot.classList.toggle('flip', best.flip);
+      words.style[best.flip ? 'right' : 'left'] = gap + best.dx + 'px';
+      words.style[best.flip ? 'left' : 'right'] = 'auto';
+      words.style.top = best.dy - 15 + 'px';
+      if (Math.abs(best.dy) > 12 || best.dx) {
+        const x = (best.flip ? -1 : 1) * (gap + best.dx - 4), lead = h('u', 'lead');
+        lead.style.width = Math.hypot(x, best.dy) + 'px';
+        lead.style.transform = `rotate(${Math.atan2(best.dy, x)}rad)`;
+        dot.prepend(lead);
+      }
     });
   };
 };
@@ -1150,8 +1173,12 @@ SCENES.tree = function (d, el) {
   const box = h('div', 'tree');
   d.items.forEach(it => box.append(branch(it, 0).el));
   box.classList.add('d' + deep);
-  if (leaves > 6) box.classList.add('dense');
-  box.style.setProperty('--row', Math.min(108, Math.floor(430 / leaves) - 10) + 'px');
+  const flat = !deep && d.items.length > 3;
+  const rows = flat && d.items.length > 6 ? Math.ceil(d.items.length / 2) : leaves;
+  if (flat) box.classList.add('flat', d.items.length > 6 ? 'two' : 'one');
+  else if (leaves > 6) box.classList.add('dense');
+  box.style.setProperty('--rows', rows);
+  box.style.setProperty('--row', Math.min(108, Math.floor(440 / rows) - 12) + 'px');
   el.append(box);
   return () => {
     const w = wires(box);
