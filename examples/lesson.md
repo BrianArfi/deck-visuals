@@ -12,7 +12,7 @@ art: icon:lock
 Sepuluh menit, satu kebiasaan baru.
 > Buka dengan pertanyaan: siapa yang pakai satu kata sandi untuk semua akun?
 
-# Kata sandi pendek gampang kena tiga cara ini
+# Kata sandi pendek gampang jebol gara-gara tiga hal ini
 @pictures
 - Ditebak | nama, tanggal lahir, 123456 | art="bubble:123456" tone=bad
 - Dipakai ulang | satu bocor, semua ikut kebuka | art=window tone=bad
