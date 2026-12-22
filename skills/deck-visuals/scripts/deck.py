@@ -25,6 +25,7 @@ ASSETS = Path(__file__).resolve().parent.parent / 'assets'
 REFERENCE = ASSETS.parent / 'references' / 'scenes.md'
 TONES = ('bad', 'accent', 'good', 'planned', 'mute')
 STYLES = ('clean', 'ink', 'bold', 'soft', 'terminal', 'blueprint')
+WORD_KEYS = ('before', 'after', 'planned', 'lower', 'higher', 'step', 'week', 'now', 'na', 'notes', 'slide')
 ART = ('icon', 'clock', 'dots', 'crowd', 'bubble', 'list', 'bar', 'number', 'doc', 'phone', 'window', 'voice')
 MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
         '.svg': 'image/svg+xml', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm'}
@@ -195,6 +196,11 @@ def parse(text):
     meta = doc['meta']
     if meta.get('style', 'clean') not in STYLES:
         bad.append('header: style "%s" is not known. Use: %s' % (meta['style'], ', '.join(STYLES)))
+    for pair in re.split(r',(?=\s*[a-z]+\s*=)', meta.get('words', '')) if meta.get('words') else []:
+        key, eq, word = pair.partition('=')
+        if not eq or key.strip() not in WORD_KEYS or not word.strip():
+            bad.append('header: words: wants key=word pairs split by commas, keys are %s; this is "%s"' % (
+                ', '.join(WORD_KEYS), pair.strip()))
     if meta.get('theme', 'light') not in ('light', 'dark'):
         bad.append('header: theme is light or dark')
     if meta.get('accent') and not re.match(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$', meta['accent']):

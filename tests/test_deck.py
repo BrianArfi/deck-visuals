@@ -248,3 +248,37 @@ def test_custom_markup_cannot_run_or_restyle_the_deck_and_long_code_is_reported(
         assert '@keyframes datacustom1-enter' in css and 'animation: 1s ease 0s 1 normal none running datacustom1-enter' in css
         found = tab.eval('DECK.check()')
     assert [p for p in found if p["n"] == 2 and "runs off the slide" in p["msg"]], found
+
+
+def test_built_in_words_are_complete_for_every_language():
+    js = (Path(deck.__file__).parents[1] / 'assets' / 'engine.js').read_text(encoding='utf-8')
+    keys = re.search(r"const WORD_KEYS = '([^']+)'", js)[1].split('|')
+    assert tuple(keys) == deck.WORD_KEYS
+    table = re.search(r'const WORD_TABLE = \{(.*?)\n\};', js, re.S)[1]
+    rows = dict(re.findall(r"(\w\w): '([^']*)'", table))
+    assert sorted(rows) == sorted('en id ms es pt fr de it nl tr ar he hi ja ko zh'.split())
+    for lang, row in rows.items():
+        words = row.split('|')
+        assert len(words) == len(keys) and all(words) and '{p}' in words[keys.index('step')], lang
+
+
+@pytest.mark.parametrize('header,seen', [
+    ('lang: id', ['Sebelum', 'Sesudah', '40% dari langkah sebelumnya', 'makin rendah makin baik']),
+    ('lang: tr', ['önceki adımın %40 kadarı']),
+    ('lang: xx', ['Before', '40% of the step before', 'lower is better']),
+    ('lang: id\nwords: before=Dulu, after=Kini, step={p}, sisanya hilang', ['Dulu', 'Kini', '40%, sisanya hilang']),
+    ('lang: ar', ['\u2066' + '25 min' + '\u2069']),
+])
+def test_built_in_words_follow_the_language(tmp_path, browser, header, seen):
+    text = ('---\n%s\n---\n# The old way costs a full day\n@before-after\n- Phone\n+ App\n'
+            '\n# Most people stop at the second step\n@funnel\n- Visit | 100\n- Sign up | 40\n'
+            '\n# The wait went down by half\n@numbers\n- Wait | from=60 to=25 min | good=down\n') % header
+    text = text.replace('from=60 to=25 min | good=down', 'from="60 min" | to="25 min" | good=down')
+    page, _ = deck.render(text, tmp_path)
+    (tmp_path / 'd.html').write_text(page, encoding='utf-8', newline='\n')
+    tab = browser.tab(1280, 720)
+    tab.goto((tmp_path / 'd.html').as_uri() + '?still')
+    tab.eval('DECK.ready')
+    shown = tab.eval('document.getElementById("deck").textContent')
+    for word in seen:
+        assert word in shown

@@ -7,6 +7,43 @@ const META = DATA.meta, root = document.documentElement, body = document.body;
 const SVGNS = 'http://www.w3.org/2000/svg';
 const RTL = root.dir === 'rtl';
 
+/* The words the engine writes itself. Order of the columns: WORD_KEYS. `lang:` picks the row,
+   an unknown language gets English, and "words: before=..." in the header replaces single ones. */
+const WORD_KEYS = 'before|after|planned|lower|higher|step|week|now|na|notes|slide'.split('|');
+const WORD_TABLE = {
+  en: 'Before|After|not built yet|lower is better|higher is better|{p} of the step before|week|now|n/a|Notes|Slide',
+  id: 'Sebelum|Sesudah|belum dibuat|makin rendah makin baik|makin tinggi makin baik|{p} dari langkah sebelumnya|minggu|sekarang|-|Catatan|Slide',
+  ms: 'Sebelum|Selepas|belum dibina|lebih rendah lebih baik|lebih tinggi lebih baik|{p} daripada langkah sebelumnya|minggu|sekarang|-|Nota|Slaid',
+  es: 'Antes|Después|aún sin construir|menos es mejor|más es mejor|{p} del paso anterior|semana|ahora|n/d|Notas|Diapositiva',
+  pt: 'Antes|Depois|ainda não feito|menos é melhor|mais é melhor|{p} da etapa anterior|semana|agora|n/d|Notas|Slide',
+  fr: 'Avant|Après|pas encore construit|plus bas, c’est mieux|plus haut, c’est mieux|{p} de l’étape précédente|semaine|maintenant|n/d|Notes|Diapo',
+  de: 'Vorher|Nachher|noch nicht gebaut|weniger ist besser|mehr ist besser|{p} der Stufe davor|Woche|jetzt|k. A.|Notizen|Folie',
+  it: 'Prima|Dopo|non ancora fatto|meno è meglio|più è meglio|{p} del passo precedente|settimana|ora|n/d|Note|Diapositiva',
+  nl: 'Voor|Na|nog niet gebouwd|lager is beter|hoger is beter|{p} van de vorige stap|week|nu|n.v.t.|Notities|Dia',
+  tr: 'Önce|Sonra|henüz yapılmadı|düşük olması iyi|yüksek olması iyi|önceki adımın {p} kadarı|hafta|şimdi|yok|Notlar|Slayt',
+  ar: 'قبل|بعد|لم يُبنَ بعد|الأقل أفضل|الأعلى أفضل|{p} من الخطوة السابقة|أسبوع|الآن|غير متاح|ملاحظات|شريحة',
+  he: 'לפני|אחרי|טרם נבנה|נמוך עדיף|גבוה עדיף|{p} מהשלב הקודם|שבוע|עכשיו|אין|הערות|שקופית',
+  hi: 'पहले|बाद में|अभी बना नहीं|कम बेहतर है|ज़्यादा बेहतर है|पिछले चरण का {p}|सप्ताह|अभी|उपलब्ध नहीं|नोट्स|स्लाइड',
+  ja: '導入前|導入後|未実装|低いほど良い|高いほど良い|前の段階の{p}|週|現在|なし|ノート|スライド',
+  ko: '이전|이후|아직 미구현|낮을수록 좋음|높을수록 좋음|이전 단계의 {p}|주|지금|없음|노트|슬라이드',
+  zh: '之前|之后|尚未实现|越低越好|越高越好|为上一步的 {p}|周|现在|无|备注|幻灯片'
+};
+const LANG = String(META.lang || 'en').toLowerCase().split(/[-_]/)[0];
+const W = {};
+(WORD_TABLE[LANG] || WORD_TABLE.en).split('|').forEach((w, i) => { W[WORD_KEYS[i]] = w; });
+String(META.words || '').split(/,(?=\s*[a-z]+\s*=)/).forEach(pair => {
+  const at = pair.indexOf('='), key = pair.slice(0, at).trim();
+  if (at > 0 && WORD_KEYS.includes(key)) W[key] = pair.slice(at + 1).trim();
+});
+/* A share of 1, written the way the language writes percents, in the digits the deck is typed in. */
+const percent = v => {
+  try { return new Intl.NumberFormat((WORD_TABLE[LANG] ? LANG : 'en') + '-u-nu-latn', {style: 'percent', maximumFractionDigits: 0}).format(v); }
+  catch (e) { return Math.round(v * 100) + '%'; }
+};
+/* In a right-to-left deck "25 min" would be shown as "min 25": keep a number and its Latin unit together. */
+const UNIT_RUN = /[+\-~≈]?[$€£¥]?\d[\d.,:]*%?\+?(?:[ \u00a0]?[A-Za-z]+(?:[.\/][A-Za-z]*)*)+/g;
+const isolate = t => RTL ? t.replace(UNIT_RUN, '\u2066$&\u2069') : t;
+
 /* ---------------------------------------------------------------- small helpers */
 
 function h(tag, cls, ...kids) {
@@ -25,7 +62,7 @@ function s(tag, attrs, ...kids) {
 function md(el, text) {
   const re = /\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`/g;
   let at = 0, m;
-  text = String(text == null ? '' : text);
+  text = isolate(String(text == null ? '' : text));
   while ((m = re.exec(text))) {
     el.append(text.slice(at, m.index));
     el.append(h(m[1] != null ? 'b' : m[2] != null ? 'em' : 'code', '', m[1] || m[2] || m[3]));
@@ -367,7 +404,7 @@ SCENES.points = function (d, el) {
     const mark = h('div', 'disc', name ? icon(name) : String(i + 1));
     const label = txt('div', 'label', it.text, 24, 'plabel');
     const detail = it.detail ? txt('div', 'detail', it.detail, 18, 'pdetail') : null;
-    const planned = t === 'planned' ? h('div', 'notyet', 'not built yet') : null;
+    const planned = t === 'planned' ? h('div', 'notyet', W.planned) : null;
     let row;
     if (many) row = h('div', 'cell2 ' + tclass(t), mark, h('div', '', label, detail, planned));
     else row = h('div', 'row ' + tclass(t) + (detail || planned ? '' : ' nodetail'), mark, label, (detail || planned) ? h('div', '', detail, planned) : null);
@@ -384,7 +421,7 @@ SCENES.pictures = function (d, el) {
     card.append(h('div', 'panel', art(itemArt(it, 'number:' + (i + 1)), t)));
     card.append(txt('div', 'label', it.text, 24, 'clabel'));
     if (it.detail) card.append(txt('div', 'detail', it.detail, 18, 'cdetail'));
-    if (t === 'planned') card.append(h('div', 'notyet', 'not built yet'));
+    if (t === 'planned') card.append(h('div', 'notyet', W.planned));
     grid.append(reveal(card, i));
   });
   el.append(grid);
@@ -454,7 +491,7 @@ SCENES.flow = function (d, el) {
     const disc = h('div', 'disc', name ? icon(name) : txt('span', 'num', /^number:/.test(a) ? a.slice(7) : String(i + 1), 20));
     const step = h('div', 'step ' + tclass(t || 'accent'), disc, txt('div', 'label', it.text, 24, 'flabel'));
     if (it.detail) step.append(txt('div', 'detail', it.detail, 18, 'fdetail'));
-    if (t === 'planned') step.append(h('div', 'notyet', 'not built yet'));
+    if (t === 'planned') step.append(h('div', 'notyet', W.planned));
     row.append(reveal(step, i));
     return step;
   });
@@ -474,7 +511,7 @@ SCENES.flow = function (d, el) {
       const words = txt('span', '', it.text, 18, 'chip');
       if (it.detail) words.append(md(h('span', 'muted'), ' ' + it.detail));
       c.append(words);
-      if (t === 'planned') c.append(h('span', 'state', 'not built yet'));
+      if (t === 'planned') c.append(h('span', 'state', W.planned));
       chips.append(reveal(c, n + i + 1));
     });
     flow.append(chips);
@@ -524,13 +561,13 @@ function sideList(items, heading, cls, mark, t) {
     const own = tone(it, t), name = iconOf(it);
     const words = h('div', '', txt('div', 'label', it.text, 24, 'balabel'));
     if (it.detail) words.append(txt('div', 'detail', it.detail, 18, 'badetail'));
-    if (own === 'planned') words.append(h('div', 'notyet', 'not built yet'));
+    if (own === 'planned') words.append(h('div', 'notyet', W.planned));
     side.append(reveal(h('div', 'li ' + tclass(own), icon(name || mark), words), i + (mark === 'check' ? 3 : 0)));
   });
   return side;
 }
 SCENES['before-after'] = function (d, el) {
-  const before = d.opts.before || 'Before', after = d.opts.after || 'After';
+  const before = d.opts.before || W.before, after = d.opts.after || W.after;
   if (d.opts.kind !== 'network') {
     el.append(h('div', 'ba', sideList(d.items, before, 'side-b', 'x', 'bad'), h('div', 'midarrow', icon('arrow')),
       sideList(d.plus, after, 'side-a', 'check', 'good')));
@@ -614,7 +651,7 @@ SCENES.screen = function (d, el) {
     if (it.attrs.value) words.append(txt('div', 'value', it.attrs.value, 30, 'fvalue'));
     words.append(txt('div', 'label', it.text, 24, 'xlabel'));
     if (it.detail) words.append(txt('div', 'detail', it.detail, 18, 'xdetail'));
-    if (t === 'planned') words.append(h('div', 'notyet', 'not built yet'));
+    if (t === 'planned') words.append(h('div', 'notyet', W.planned));
     const fact = h('div', 'fact ' + tclass(t));
     if (m.length === 4 && !m.some(isNaN)) {
       num++;
@@ -696,7 +733,7 @@ SCENES.numbers = function (d, el) {
     if (change && a.good) {
       const dir = icon('arrow');
       dir.style.transform = `rotate(${flat ? 0 : up ? -90 : 90}deg)`;
-      cell.append(h('div', 'dir', dir, txt('span', '', (a.good === 'down' ? 'lower' : 'higher') + ' is better', 18, 'nmdir')));
+      cell.append(h('div', 'dir', dir, txt('span', '', a.good === 'down' ? W.lower : W.higher, 18, 'nmdir')));
     }
     row.append(reveal(cell, i));
   });
@@ -744,7 +781,7 @@ SCENES.lines = function (d, el) {
   };
   for (let v = 0; v <= top + step / 2; v += step) {
     svg.append(s('path', {d: `M${flip(L)} ${Y(v)}H${flip(W - R)}`, class: v ? 'grid-line' : 'base-line'}));
-    put(txt('div', 'tick', withUnit((+v.toFixed(6)).toLocaleString('en-US'), d.opts.unit), 18, 'tick'), L - 30, Y(v), 'end');
+    put(txt('div', 'tick', withUnit((+v.toFixed(6)).toLocaleString((WORD_TABLE[LANG] ? LANG : 'en') + '-u-nu-latn'), d.opts.unit), 18, 'tick'), L - 30, Y(v), 'end');
   }
   const every = Math.ceil(xs.length / 8);
   xs.forEach((x, i) => { if ((xs.length - 1 - i) % every === 0) put(txt('div', 'xlab', x, 18, 'xlab'), X(i), H - 14, 'mid'); });
@@ -873,7 +910,7 @@ SCENES.timeline = function (d, el) {
     const next = now >= 0 ? i < now : i + 1 < n && d.items[i + 1].attrs.tone !== 'planned' && state === 'done';
     const dot = h('div', 'dot', state === 'done' ? icon('check') : null);
     const track = h('div', 'track-t' + (next ? ' solid-after' : ''), dot);
-    if (state === 'now') track.append(h('span', 'nowtag', 'now'));
+    if (state === 'now') track.append(h('span', 'nowtag', W.now));
     const card = h('div', 'what', txt('div', 'label', it.detail, 24, 'tllabel'));
     if (it.more[0]) card.append(txt('div', 'detail', it.more[0], 18, 'tldetail'));
     const own = it.attrs.tone && it.attrs.tone !== 'planned' ? ' toned ' + tclass(it.attrs.tone) : '';
@@ -887,7 +924,7 @@ const span = v => { const [a, b] = String(v).split('-').map(x => parseInt(x, 10)
 SCENES.plan = function (d, el) {
   const given = d.opts.over ? d.opts.over.split('|').map(t => t.trim()) : null;
   const n = given ? given.length : Math.max(...d.items.map(it => span(it.detail)[1]));
-  const unit = d.opts.unit || 'week';
+  const unit = d.opts.unit || W.week;
   const names = given || Array.from({length: n}, (x, i) => String(i + 1));
   let now = -1;
   if (d.opts.now) {
@@ -917,7 +954,7 @@ SCENES.plan = function (d, el) {
     box.append(reveal(h('div', 'prow ' + tclass(t), name, lane), i));
   });
   if (now >= 0) {
-    const tag = h('span', 'nowtag', 'now');
+    const tag = h('span', 'nowtag', W.now);
     tag.style.insetInlineStart = (now + .5) / n * 100 + '%';
     box.append(h('div', 'prow foot-now', h('div', 'pname'), h('div', 'lane', tag)));
   }
@@ -1078,7 +1115,7 @@ SCENES.funnel = function (d, el) {
     bar.style.width = v / max * 100 + '%';
     bar.dataset.v = v;
     const value = h('div', 'fval', txt('div', 'value', withUnit(it.detail, d.opts.unit), 24, 'fnvalue'));
-    if (i) value.append(txt('div', 'detail', before ? Math.round(v / before * 100) + '% of the step before' : 'n/a', 18, 'fnshare'));
+    if (i) value.append(txt('div', 'detail', before ? W.step.replace('{p}', percent(v / before)) : W.na, 18, 'fnshare'));
     box.append(reveal(h('div', 'stage-row ' + tclass(tone(it, 'accent')), name, h('div', 'ftrack', bar), value), i));
   });
   el.append(box);
@@ -1312,7 +1349,7 @@ DATA.slides.forEach((d, i) => {
   slide.append(inner);
   const frame = h('div', 'frame', slide), cell = h('div', 'cell', frame);
   if (d.notes) {
-    const det = h('details', 'note', h('summary', '', 'Notes'), d.notes);
+    const det = h('details', 'note', h('summary', '', W.notes), d.notes);
     cell.append(det);
   }
   deck.append(cell);
@@ -1556,7 +1593,7 @@ window.ArtifactComments = {
   state: () => ({slide: cur + 1}),
   restore: s => go(((s && s.slide) || parseInt(s, 10) || 1) - 1),
   isCurrent: s => s && s.slide != null ? s.slide === cur + 1 : undefined,
-  label: s => 'Slide ' + ((s && s.slide) || '?'),
+  label: s => W.slide + ' ' + ((s && s.slide) || '?'),
   search: test => { const was = cur; for (let k = 0; k < slides.length; k++) { go(k); if (test()) return true; } go(was); return false; }
 };
 

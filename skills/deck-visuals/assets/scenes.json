@@ -7,7 +7,8 @@
   "accent": "#hex colour that replaces the blue",
   "logo": "path of an SVG or PNG logo",
   "footer": "small text on every slide",
-  "lang": "language code, ar and he turn the deck right to left",
+  "lang": "language code (en id ms es pt fr de it nl tr ar he hi ja ko zh have built-in words); ar and he turn the deck right to left",
+  "words": "replace built-in words: before=Sebelum, after=Sesudah (also planned, lower, higher, step with {p}, week, now, na, notes, slide)",
   "minutes": "planned talk length"
 },
 "all": {
