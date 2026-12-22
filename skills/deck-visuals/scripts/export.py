@@ -1,9 +1,11 @@
 # python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
-"""png, pdf and notes of a built deck. deck.py loads this file only for the export commands."""
+"""png, pdf, pptx and notes of a built deck. deck.py loads this file only for the export commands."""
+import io
 import json
 import os
 import re
 import tempfile
+import zipfile
 from pathlib import Path
 
 PX_W, PX_H = 1280, 720
@@ -213,14 +215,177 @@ def notes(a, deck):
 
 
 def pptx(a, deck):
-    import pptx_file
     d = Deck(deck, a.file)
     out = d.out(a.out, '.pptx')
     shots = [data for _, data in pictures(d, range(1, len(d.slides) + 1), PX_W * 2, PX_H * 2)]
-    data = pptx_file.make(d.data, shots)
+    data = make_pptx(d.data, shots)
     save(deck, out, data)
     print('%s  %s, %d slides with notes' % (out, size_of(len(data)), len(shots)))
     return 0
+
+
+# ---------------------------------------------------------------- PowerPoint (Office Open XML by hand)
+
+NS = ('xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+      'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"')
+REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
+TYPE = 'application/vnd.openxmlformats-officedocument.'
+CX, CY = 12192000, 6858000
+HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+
+
+def xml(text):
+    text = re.sub('[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]', '', str(text))
+    return (text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+            .replace('\n', '&#10;').replace('\r', ''))
+
+
+def rels(*pairs):
+    return (HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + ''.join('<Relationship Id="rId%d" Type="%s%s" Target="%s"/>' % (i, REL, kind, target)
+                      for i, (kind, target) in enumerate(pairs, 1)) + '</Relationships>')
+
+
+def tree(shapes):
+    return ('<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+            '<p:grpSpPr/>' + shapes + '</p:spTree></p:cSld>')
+
+
+def place(x, y, cx, cy):
+    return '<a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>' % (x, y, cx, cy)
+
+
+def holder(number, name, ph, box=None, text=None):
+    """A placeholder shape. text is None for the slide image, which has no text body."""
+    body = ''
+    if text is not None:
+        body = '<p:txBody><a:bodyPr/><a:lstStyle/>%s</p:txBody>' % ''.join(
+            '<a:p><a:r><a:rPr lang="en-US"/><a:t>%s</a:t></a:r></a:p>' % xml(line) if line else '<a:p/>'
+            for line in text.split('\n'))
+    return ('<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>'
+            '<p:nvPr><p:ph %s/></p:nvPr></p:nvSpPr><p:spPr>%s</p:spPr>%s</p:sp>'
+            % (number, name, ph, place(*box) + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' if box else '', body))
+
+
+def theme():
+    colors = (('dk1', '000000'), ('lt1', 'FFFFFF'), ('dk2', '1F2430'), ('lt2', 'F4F4F0'), ('accent1', '2B57C4'),
+              ('accent2', 'B4462B'), ('accent3', '2E7D4F'), ('accent4', '7A4FB0'), ('accent5', '1F7A8C'),
+              ('accent6', 'A86B00'), ('hlink', '2B57C4'), ('folHlink', '7A4FB0'))
+    font = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>'
+    fill = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'
+    line = '<a:ln w="9525">%s</a:ln>' % fill
+    effect = '<a:effectStyle><a:effectLst/></a:effectStyle>'
+    return (HEAD + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Deck">'
+            '<a:themeElements><a:clrScheme name="Deck">'
+            + ''.join('<a:%s><a:srgbClr val="%s"/></a:%s>' % (n, c, n) for n, c in colors)
+            + '</a:clrScheme><a:fontScheme name="Deck"><a:majorFont>%s</a:majorFont><a:minorFont>%s</a:minorFont>'
+              '</a:fontScheme><a:fmtScheme name="Deck"><a:fillStyleLst>%s</a:fillStyleLst><a:lnStyleLst>%s</a:lnStyleLst>'
+              '<a:effectStyleLst>%s</a:effectStyleLst><a:bgFillStyleLst>%s</a:bgFillStyleLst></a:fmtScheme>'
+              '</a:themeElements></a:theme>' % (font, font, fill * 3, line * 3, effect * 3, fill * 3))
+
+
+CLRMAP = ('<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" '
+          'accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>')
+TITLE_BOX = (609600, 365760, 10972800, 1143000)
+IMAGE_BOX = (381000, 685800, 6096000, 3429000)
+NOTES_BOX = (685800, 4343400, 5486400, 4114800)
+
+
+def make_pptx(data, shots):
+    """The bytes of a .pptx: one full picture per slide, the title behind it, the notes as notes."""
+    slides, meta = data['slides'], data['meta']
+    count = len(slides)
+    parts, types = {}, []
+
+    def part(name, content, kind=None):
+        parts[name] = content
+        if kind:
+            types.append('<Override PartName="/%s" ContentType="%s%s+xml"/>' % (name, TYPE, kind))
+
+    def page(tag, body, attrs=''):
+        return '%s<p:%s %s%s>%s</p:%s>' % (HEAD, tag, NS, attrs, body, tag)
+
+    part('_rels/.rels', rels(('officeDocument', 'ppt/presentation.xml'), ('extended-properties', 'docProps/app.xml'))
+         .replace('</Relationships>', '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/package/2006/'
+                  'relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'))
+    part('docProps/app.xml', HEAD + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/'
+         'extended-properties"><Application>deck-visuals</Application></Properties>', 'extended-properties')
+    title = plain(meta.get('title') or slides[0]['title'])
+    parts['docProps/core.xml'] = (HEAD + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/'
+                                  'metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">'
+                                  '<dc:title>%s</dc:title></cp:coreProperties>' % xml(title))
+    types.append('<Override PartName="/docProps/core.xml" '
+                 'ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>')
+
+    pres = [('slideMaster', 'slideMasters/slideMaster1.xml'), ('notesMaster', 'notesMasters/notesMaster1.xml'),
+            ('theme', 'theme/theme1.xml'), ('presProps', 'presProps.xml'), ('viewProps', 'viewProps.xml'),
+            ('tableStyles', 'tableStyles.xml')]
+    first = len(pres) + 1
+    pres += [('slide', 'slides/slide%d.xml' % n) for n in range(1, count + 1)]
+    part('ppt/presentation.xml', page('presentation', (
+        '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>'
+        '<p:notesMasterIdLst><p:notesMasterId r:id="rId2"/></p:notesMasterIdLst><p:sldIdLst>%s</p:sldIdLst>'
+        '<p:sldSz cx="%d" cy="%d"/><p:notesSz cx="6858000" cy="9144000"/>'
+        % (''.join('<p:sldId id="%d" r:id="rId%d"/>' % (256 + i, first + i) for i in range(count)), CX, CY))),
+        'presentationml.presentation.main')
+    part('ppt/_rels/presentation.xml.rels', rels(*pres))
+    part('ppt/presProps.xml', page('presentationPr', ''), 'presentationml.presProps')
+    part('ppt/viewProps.xml', page('viewPr', ''), 'presentationml.viewProps')
+    part('ppt/tableStyles.xml', HEAD + '<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+         'def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>', 'presentationml.tableStyles')
+    part('ppt/theme/theme1.xml', theme(), 'theme')
+    part('ppt/theme/theme2.xml', theme(), 'theme')
+
+    title_ph = holder(2, 'Title', 'type="title"', TITLE_BOX, 'Title')
+    part('ppt/slideMasters/slideMaster1.xml', page('sldMaster', (
+        tree(title_ph) + CLRMAP + '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>')),
+        'presentationml.slideMaster')
+    part('ppt/slideMasters/_rels/slideMaster1.xml.rels',
+         rels(('slideLayout', '../slideLayouts/slideLayout1.xml'), ('theme', '../theme/theme1.xml')))
+    part('ppt/slideLayouts/slideLayout1.xml', page('sldLayout', (
+        tree(title_ph).replace('<p:cSld>', '<p:cSld name="Title Only">') + '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'),
+        ' type="titleOnly"'), 'presentationml.slideLayout')
+    part('ppt/slideLayouts/_rels/slideLayout1.xml.rels', rels(('slideMaster', '../slideMasters/slideMaster1.xml')))
+
+    part('ppt/notesMasters/notesMaster1.xml', page('notesMaster', (
+        tree(holder(2, 'Slide Image', 'type="sldImg" idx="2"', IMAGE_BOX)
+             + holder(3, 'Notes', 'type="body" sz="quarter" idx="3"', NOTES_BOX, 'Notes')) + CLRMAP)),
+        'presentationml.notesMaster')
+    part('ppt/notesMasters/_rels/notesMaster1.xml.rels', rels(('theme', '../theme/theme2.xml')))
+
+    for n, (s, shot) in enumerate(zip(slides, shots), 1):
+        name = plain(s['title'])
+        picture = ('<p:pic><p:nvPicPr><p:cNvPr id="3" name="Slide %d" descr="%s"/><p:cNvPicPr>'
+                   '<a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill>'
+                   '<a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>%s'
+                   '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'
+                   % (n, xml(name), place(0, 0, CX, CY)))
+        # the title comes first, so the picture lies on top of it
+        part('ppt/slides/slide%d.xml' % n, page('sld', (
+            tree(holder(2, 'Title', 'type="title"', TITLE_BOX, name) + picture)
+            + '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>')), 'presentationml.slide')
+        part('ppt/slides/_rels/slide%d.xml.rels' % n, rels(
+            ('slideLayout', '../slideLayouts/slideLayout1.xml'), ('image', '../media/slide%d.png' % n),
+            ('notesSlide', '../notesSlides/notesSlide%d.xml' % n)))
+        parts['ppt/media/slide%d.png' % n] = shot
+        part('ppt/notesSlides/notesSlide%d.xml' % n, page('notes', (
+            tree(holder(2, 'Slide Image', 'type="sldImg" idx="2"')
+                 + holder(3, 'Notes', 'type="body" idx="3"', None, s['notes']))
+            + '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>')), 'presentationml.notesSlide')
+        part('ppt/notesSlides/_rels/notesSlide%d.xml.rels' % n, rels(
+            ('notesMaster', '../notesMasters/notesMaster1.xml'), ('slide', '../slides/slide%d.xml' % n)))
+
+    parts['[Content_Types].xml'] = (
+        HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'
+        + ''.join(types) + '</Types>')
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        for name in ['[Content_Types].xml'] + [p for p in parts if p != '[Content_Types].xml']:
+            z.writestr(name, parts[name], zipfile.ZIP_STORED if name.endswith('.png') else zipfile.ZIP_DEFLATED)
+    return out.getvalue()
 
 
 def run(a, deck):
